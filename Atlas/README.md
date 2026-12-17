@@ -23,15 +23,13 @@ A Roblox Lua UI library designed for desktop and touch devices.
 Load the library and call `CreateWindow`:
 
 ```lua
-local Atlas = loadstring(game:HttpGet("YOUR_RAW_LIBRARY_URL"))()
+local Atlas = loadstring(game:HttpGet("https://github.com/KUYKUBZ/ProjectX/raw/refs/heads/main/Atlas/src.lua"))()
 
 local Window = Atlas:CreateWindow({
     Title = "My UI",
     Subtitle = "Example",
 })
 ```
-
-Replace `YOUR_RAW_LIBRARY_URL` with the raw URL of the library file.
 
 ## Create a window
 
