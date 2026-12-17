@@ -10,7 +10,7 @@ local Window = Atlas:CreateWindow({
     Notifications = true,
     KeybindList = true,
     Watermark = "Atlas Example",
-    StatBar = true,
+    StatBar = false,
     ConfigFolder = "MyProject",
 })
 
