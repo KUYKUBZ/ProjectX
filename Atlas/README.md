@@ -41,6 +41,7 @@ local Window = Atlas:CreateWindow({
     Icon = "Lucide:",
     Width = 665,
     Height = 380,
+    Resize = false,
     Scale = 1,
     MenuKey = "RightShift",
     Notifications = true,
