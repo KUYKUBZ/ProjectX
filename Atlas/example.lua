@@ -14,6 +14,20 @@ local Window = Atlas:CreateWindow({
     Watermark = "Atlas Example",
     StatBar = true,
     ConfigFolder = "MyProject",
+    Theme = {
+    bg = "#101820",
+    head = "#192734",
+    line = "#304454",
+    ctl = "#203443",
+    hover = "#34566B",
+
+    white = "#FFFFFF",
+    light = "#55C8FF",
+    text = "#EAF6FF",
+    mid = "#C5D8E8",
+    dim = "#B8C7D6",
+    off = "#AAB8C5",
+},
 })
 
 -- สร้าง Tab
