@@ -29,15 +29,13 @@ interfaces.
 Load the library from your hosted source:
 
 ``` lua
-local Atlas = loadstring(game:HttpGet("YOUR_LIBRARY_URL"))()
+local Atlas = loadstring(game:HttpGet("[YOUR_LIBRARY_URL](https://github.com/KUYKUBZ/ProjectX/raw/refs/heads/main/Atlas/src.lua)"))()
 ```
-
-Replace `YOUR_LIBRARY_URL` with the URL of your hosted Lua file.
 
 ## Create a Window
 
 ``` lua
-local Atlas = loadstring(game:HttpGet("YOUR_LIBRARY_URL"))()
+local Atlas = loadstring(game:HttpGet("https://github.com/KUYKUBZ/ProjectX/raw/refs/heads/main/Atlas/src.lua"))()
 
 local Window = Atlas:CreateWindow({
     Title = "My Hub",
