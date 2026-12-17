@@ -5,12 +5,14 @@ local Window = Atlas:CreateWindow({
     Title = "Atlas Example",
     Subtitle = "My first interface",
     Icon = "Lucide:house",
+    Width = 600,
+    Height = 340,
     Scale = 1,
     MenuKey = "RightShift",
     Notifications = true,
-    KeybindList = false,
+    KeybindList = true,
     Watermark = "Atlas Example",
-    StatBar = false,
+    StatBar = true,
     ConfigFolder = "MyProject",
 })
 
