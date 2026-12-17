@@ -1,4 +1,4 @@
-local Atlas = loadstring(game:HttpGet("https://github.com/KUYKUBZ/ProjectX/raw/refs/heads/main/Atlas/src.lua"))()
+local Atlas = loadstring(game:HttpGet("https://github.com/KUYKUBZ/ProjectX/raw/refs/heads/main/Atlas/Atlas.lua"))()
 
 -- สร้าง Window หลัก
 local Window = Atlas:CreateWindow({
