@@ -24,11 +24,6 @@ Load the library and call `CreateWindow`:
 
 ```lua
 local Atlas = loadstring(game:HttpGet("https://github.com/KUYKUBZ/ProjectX/raw/refs/heads/main/Atlas/src.lua"))()
-
-local Window = Atlas:CreateWindow({
-    Title = "My UI",
-    Subtitle = "Example",
-})
 ```
 
 ## Create a window
