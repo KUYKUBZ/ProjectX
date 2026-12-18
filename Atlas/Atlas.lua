@@ -720,6 +720,9 @@ local resizeHandle = new("TextButton", {
     ZIndex = 60,
     Parent = root,
 })
+	
+resizeHandle.Visible = options.Resize == true
+	
 -- Small diagonal grip marks
 for n = 0, 2 do
     new("Frame", {
