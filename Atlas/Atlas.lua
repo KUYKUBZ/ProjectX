@@ -200,6 +200,10 @@ local function list(o, gap, horizontal, extra)
 end
 -- sombra suave nativa (UIShadow)
 local function shadow(o, blur, transparency, y)
+	if options.Shadows == false then
+		return nil
+	end
+
 	local ok, s = pcall(function()
 		local s = Instance.new("UIShadow")
 		s.BlurRadius = UDim.new(0, blur)
