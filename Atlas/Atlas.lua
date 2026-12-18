@@ -199,15 +199,14 @@ local function list(o, gap, horizontal, extra)
 	return l
 end
 -- sombra suave nativa (UIShadow)
+local SHADOWS_ENABLED = true
+local SHADOW_OBJECTS = {}
 local function shadow(o, blur, transparency, y)
-	if options.Shadows == false then
-		return nil
-	end
-
 	local ok, s = pcall(function()
 		local s = Instance.new("UIShadow")
 		s.BlurRadius = UDim.new(0, blur)
-		s.Transparency = transparency
+		s.Transparency = SHADOWS_ENABLED and transparency or 1
+		SHADOW_OBJECTS[s] = transparency
 		s.Color = Color3.new(0, 0, 0)
 		s.Offset = UDim2.fromOffset(0, y or 0)
 		s.Parent = o
@@ -225,6 +224,17 @@ end
 
 function Atlas:CreateWindow(options)
 options = options or {}
+SHADOWS_ENABLED = options.Shadows ~= false
+local function setShadows(enabled)
+	SHADOWS_ENABLED = enabled == true
+	for obj, originalTransparency in SHADOW_OBJECTS do
+		if obj and obj.Parent then
+			pcall(function() obj.Transparency = SHADOWS_ENABLED and originalTransparency or 1 end)
+		else
+			SHADOW_OBJECTS[obj] = nil
+		end
+	end
+end
 if G.__ATLAS_UNLOAD then pcall(G.__ATLAS_UNLOAD) end
 local CONFIG_DIR = "AtlasLib/configs"
 if options.ConfigFolder then
@@ -509,7 +519,7 @@ local function icon(name, size, color, parent, props)
 	return i
 end
 local function label(parent, text, size, color, weight, props)
-	local l = new("TextLabel", { Text = text, TextSize = size, TextColor3 = color, FontFace = font(weight), TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, Parent = parent })
+	local l = new("TextLabel", { Text = text, TextSize = size, TextColor3 = color, FontFace = font(weight), TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.None, Parent = parent })
 	for k, v in props or {} do l[k] = v end
 	return l
 end
@@ -1001,70 +1011,22 @@ end
 
 local function row(card, name, desc, height, textX, reserve, badge)
 	card.n += 1
-	local outer = new("Frame", {
-		Size = UDim2.new(1, 0, 0, height or 32),
-		LayoutOrder = card.n,
-		Parent = card.body
-	})
-	local f = new("Frame", {
-		Size = UDim2.fromScale(1, 1),
-		Parent = outer
-	})
-	card.items[#card.items + 1] = {
-		f = outer,
-		inner = f,
-		match = true,
-		state = 1,
-		text = ((name or "") .. " " .. (desc or "") .. " " .. (badge or "")):lower(),
-		sep = not name
-	}
+	local f = new("Frame", { Size = UDim2.new(1, 0, 0, height or 32), LayoutOrder = card.n, Parent = card.body })
+	local outer = f
+	f = new("Frame", { Size = UDim2.fromScale(1, 1), Parent = outer })
+	card.items[#card.items + 1] = { f = outer, inner = f, match = true, state = 1, text = ((name or "") .. " " .. (desc or "") .. " " .. (badge or "")):lower(), sep = not name }
 	if not name then return f end
-
 	textX = textX or 0
-	reserve = reserve or 0
-
-	local nameRow = new("Frame", {
-		Position = UDim2.fromOffset(textX, 0),
-		Size = UDim2.new(1, -textX - reserve, 0, 17),
-		ClipsDescendants = true,
-		Parent = f
-	})
+	local nameRow = new("Frame", { Position = UDim2.fromOffset(textX, 0), Size = UDim2.new(1, -textX - (reserve or 0), 0, 17), Parent = f })
 	list(nameRow, 6, true, { VerticalAlignment = Enum.VerticalAlignment.Center })
-
-	local badgeWidth = 0
+	local n = label(nameRow, name, 13, C.text, nil, { Size = UDim2.fromOffset(math.ceil(textWidth(name, 13)) + 1, 17), LayoutOrder = 1 })
 	if badge then
-		badgeWidth = math.ceil(textWidth(badge, 9, BOLD)) + 10
 		local hot, beta = badge == "HOT", badge == "BETA"
-		local b = new("TextLabel", {
-			Text = badge,
-			TextSize = 9,
-			FontFace = font(BOLD),
-			Size = UDim2.fromOffset(badgeWidth, 13),
-			LayoutOrder = 2,
-			BackgroundColor3 = hot and C.redbg or beta and C.ctl or C.light,
-			TextColor3 = hot and C.red or beta and C.text or C.bg,
-			Parent = nameRow
-		})
+		local b = new("TextLabel", { Text = badge, TextSize = 9, FontFace = font(BOLD), Size = UDim2.fromOffset(math.ceil(textWidth(badge, 9, BOLD)) + 10, 13), LayoutOrder = 2,
+			BackgroundColor3 = hot and C.redbg or beta and C.ctl or C.light, TextColor3 = hot and C.red or beta and C.text or C.bg, Parent = nameRow })
 		corner(b, 4)
 	end
-
-	local n = label(nameRow, name, 13, C.text, nil, {
-		Size = UDim2.new(1, -(badge and (badgeWidth + 6) or 0), 0, 17),
-		TextTruncate = Enum.TextTruncate.None,
-		TextWrapped = false,
-		TextScaled = true,
-		LayoutOrder = 1
-	})
-	new("UITextSizeConstraint", {
-		MinTextSize = 7,
-		MaxTextSize = 13,
-		Parent = n
-	})
-
-	label(f, desc, 11, C.dim, nil, {
-		Position = UDim2.fromOffset(textX, 17),
-		Size = UDim2.new(1, -textX - reserve, 0, 14)
-	})
+	label(f, desc, 11, C.dim, nil, { Position = UDim2.fromOffset(textX, 17), Size = UDim2.new(1, -textX - (reserve or 0), 0, 14) })
 	return f, n
 end
 local function overlayButton(f)
@@ -2449,6 +2411,7 @@ function Window:Toggle() setHidden(not hidden) end
 function Window:SaveConfig(name) saveCfg(name) end
 function Window:LoadConfig(name) loadCfg(name) end
 function Window:SetNotifications(v) notifFlag = v end
+function Window:SetShadows(v) setShadows(v) end
 function Window:SetStatBar(v)
 	if type(v) == "table" then v = setStatItems(v) end
 	showPanel(stats, v, UDim2.fromOffset(0, -10))
@@ -2468,6 +2431,7 @@ function Window:AddSettingsTab(o)
 	flags[menuCard.prefix .. "Menu Key"].menu = true
 	refreshHud()
 	menu:AddToggle({ Name = "Notifications", Description = "Show alerts", Default = notifOn, Flag = "atlas_notifications", Callback = function(v) notifFlag = v end })
+	menu:AddToggle({ Name = "Shadows", Description = "Enable or disable UI shadows", Default = options.Shadows ~= false, Flag = "atlas_shadows", Callback = function(v) Window:SetShadows(v) end })
 	menu:AddToggle({ Name = "Keybind List", Description = "Show keybind panel", Default = options.KeybindList ~= false, Flag = "atlas_keybinds", Callback = function(v) Window:SetKeybindList(v) end })
 	menu:AddToggle({ Name = "Watermark", Description = "Show hub name", Default = options.Watermark and true or false, Flag = "atlas_watermark", Callback = function(v) Window:SetWatermark(v) end })
 	menu:AddToggle({ Name = "Stat Bar", Description = "Show fps, ping and time", Default = options.StatBar ~= false, Flag = "atlas_statbar", Callback = function(v) Window:SetStatBar(v) end })
