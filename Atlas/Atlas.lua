@@ -1005,7 +1005,12 @@ local function row(card, name, desc, height, textX, reserve, badge)
 	textX = textX or 0
 	local nameRow = new("Frame", { Position = UDim2.fromOffset(textX, 0), Size = UDim2.new(1, -textX - (reserve or 0), 0, 17), Parent = f })
 	list(nameRow, 6, true, { VerticalAlignment = Enum.VerticalAlignment.Center })
-	local n = label(nameRow, name, 13, C.text, nil, { Size = UDim2.fromOffset(math.ceil(textWidth(name, 13)) + 1, 17), LayoutOrder = 1 })
+	local n = label(nameRow, name, 13, C.text, nil, {
+      AutomaticSize = Enum.AutomaticSize.X,
+      Size = UDim2.new(0, 0, 0, 17),
+      TextTruncate = Enum.TextTruncate.None,
+      LayoutOrder = 1
+    })
 	if badge then
 		local hot, beta = badge == "HOT", badge == "BETA"
 		local b = new("TextLabel", { Text = badge, TextSize = 9, FontFace = font(BOLD), Size = UDim2.fromOffset(math.ceil(textWidth(badge, 9, BOLD)) + 10, 13), LayoutOrder = 2,
