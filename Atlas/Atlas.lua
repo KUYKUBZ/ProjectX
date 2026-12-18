@@ -995,87 +995,73 @@ local function Card(page, col, title, ic)
 	return card
 end
 
-
 local function row(card, name, desc, height, textX, reserve, badge)
-    card.n += 1
+	card.n += 1
+	local outer = new("Frame", {
+		Size = UDim2.new(1, 0, 0, height or 32),
+		LayoutOrder = card.n,
+		Parent = card.body
+	})
+	local f = new("Frame", {
+		Size = UDim2.fromScale(1, 1),
+		Parent = outer
+	})
+	card.items[#card.items + 1] = {
+		f = outer,
+		inner = f,
+		match = true,
+		state = 1,
+		text = ((name or "") .. " " .. (desc or "") .. " " .. (badge or "")):lower(),
+		sep = not name
+	}
+	if not name then return f end
 
-    local outer = new("Frame", {
-        Size = UDim2.new(1, 0, 0, height or 32),
-        LayoutOrder = card.n,
-        Parent = card.body
-    })
+	textX = textX or 0
+	reserve = reserve or 0
 
-    local f = new("Frame", {
-        Size = UDim2.fromScale(1, 1),
-        Parent = outer
-    })
+	local nameRow = new("Frame", {
+		Position = UDim2.fromOffset(textX, 0),
+		Size = UDim2.new(1, -textX - reserve, 0, 17),
+		ClipsDescendants = true,
+		Parent = f
+	})
+	list(nameRow, 6, true, { VerticalAlignment = Enum.VerticalAlignment.Center })
 
-    card.items[#card.items + 1] = {
-        f = outer,
-        inner = f,
-        match = true,
-        state = 1,
-        text = ((name or "") .. " " .. (desc or "") .. " " .. (badge or "")):lower(),
-        sep = not name
-    }
+	local badgeWidth = 0
+	if badge then
+		badgeWidth = math.ceil(textWidth(badge, 9, BOLD)) + 10
+		local hot, beta = badge == "HOT", badge == "BETA"
+		local b = new("TextLabel", {
+			Text = badge,
+			TextSize = 9,
+			FontFace = font(BOLD),
+			Size = UDim2.fromOffset(badgeWidth, 13),
+			LayoutOrder = 2,
+			BackgroundColor3 = hot and C.redbg or beta and C.ctl or C.light,
+			TextColor3 = hot and C.red or beta and C.text or C.bg,
+			Parent = nameRow
+		})
+		corner(b, 4)
+	end
 
-    if not name then
-        return f
-    end
+	local n = label(nameRow, name, 13, C.text, nil, {
+		Size = UDim2.new(1, -(badge and (badgeWidth + 6) or 0), 0, 17),
+		TextTruncate = Enum.TextTruncate.None,
+		TextWrapped = false,
+		TextScaled = true,
+		LayoutOrder = 1
+	})
+	new("UITextSizeConstraint", {
+		MinTextSize = 7,
+		MaxTextSize = 13,
+		Parent = n
+	})
 
-    textX = textX or 0
-    reserve = reserve or 0
-
-    local nameRow = new("Frame", {
-        Position = UDim2.fromOffset(textX, 0),
-        Size = UDim2.new(1, -textX - reserve, 0, 17),
-        ClipsDescendants = true,
-        Parent = f
-    })
-
-    local badgeWidth = 0
-
-    if badge then
-        badgeWidth = math.ceil(textWidth(badge, 9, BOLD)) + 10
-
-        local hot = badge == "HOT"
-        local beta = badge == "BETA"
-
-        local b = new("TextLabel", {
-            Text = badge,
-            TextSize = 9,
-            FontFace = font(BOLD),
-            Size = UDim2.fromOffset(badgeWidth, 13),
-            AnchorPoint = Vector2.new(1, 0.5),
-            Position = UDim2.new(1, 0, 0.5, 0),
-            BackgroundColor3 = hot and C.redbg or beta and C.ctl or C.light,
-            TextColor3 = hot and C.red or beta and C.text or C.bg,
-            Parent = nameRow
-        })
-
-        corner(b, 4)
-    end
-
-    local n = label(nameRow, name, 13, C.text, nil, {
-        Size = UDim2.new(1, -(badgeWidth > 0 and badgeWidth + 6 or 0), 1, 0),
-        TextTruncate = Enum.TextTruncate.None,
-        TextWrapped = false,
-        TextScaled = true,
-        LayoutOrder = 1
-    })
-
-    new("UITextSizeConstraint", {
-        MinTextSize = 8,
-        MaxTextSize = 13,
-        Parent = n
-    })
-
-    label(f, desc, 11, C.dim, nil, {
-        Position = UDim2.fromOffset(textX, 17),
-        Size = UDim2.new(1, -textX - reserve, 0, 14)
-    })
-
-    return f, n
+	label(f, desc, 11, C.dim, nil, {
+		Position = UDim2.fromOffset(textX, 17),
+		Size = UDim2.new(1, -textX - reserve, 0, 14)
+	})
+	return f, n
 end
 local function overlayButton(f)
 	return new("TextButton", { Size = UDim2.fromScale(1, 1), ZIndex = 3, Parent = f })
