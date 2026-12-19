@@ -37,7 +37,7 @@ local Library = loadstring(game:HttpGet("https://raw.githubusercontent.com/KUYKU
 
 local Window = Library:AddWindow("Example Window", {
     main_color = Color3.fromRGB(41, 74, 122),,
-    min_size = Vector2.new(400, 300),
+    min_size = Vector2.new(380, 200),
     toggle_key = Enum.KeyCode.RightShift,
     can_resize = true,
 })
