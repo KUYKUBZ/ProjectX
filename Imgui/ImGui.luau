@@ -211,7 +211,7 @@ TabButtons.Size = UDim2.new(1, 0, 1, 0)
 UIListLayout.Parent = TabButtons
 UIListLayout.FillDirection = Enum.FillDirection.Horizontal
 UIListLayout.SortOrder = Enum.SortOrder.LayoutOrder
-UIListLayout.Padding = UDim.new(0, 10)
+UIListLayout.Padding = UDim.new(0, 2)
 
 Frame.Parent = TabSelection
 Frame.BackgroundColor3 = Color3.new(0.12549, 0.227451, 0.372549)
@@ -242,7 +242,7 @@ UIListLayout_2.Padding = UDim.new(0, 5)
 
 local BottomPadding = Instance.new("UIPadding")
 BottomPadding.Parent = Tab
-BottomPadding.PaddingBottom = UDim.new(0, 2)
+BottomPadding.PaddingBottom = UDim.new(0, 10)
 
 TextBox.Parent = Prefabs
 TextBox.BackgroundColor3 = Color3.new(1, 1, 1)
