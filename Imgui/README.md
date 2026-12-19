@@ -121,7 +121,7 @@ Tab:Show()
 ### Label
 
 ```lua
-local LabelData, LabelObject = Tab:AddLabel("Status: Ready")
+local LabelData, LabelObject = Tab:AddLabel("Status: Ready\nHealth: 100")
 
 LabelData:Set("Status: Running")
 print(LabelData:Get())
