@@ -1473,167 +1473,128 @@ end
 						return keybind_data, keybind
 					end
 
-function tab_data:AddDropdown(dropdown_name, callback, dropdown_options)
-	local dropdown_data = {}
-	local option_list, default_value
-	if typeof(dropdown_options) == "table" then
-		if dropdown_options[1] ~= nil then
-			option_list = dropdown_options
-			default_value = dropdown_options.default
-		else
-			option_list = dropdown_options.items or dropdown_options.values or {}
-			default_value = dropdown_options.default
-		end
-	else
-		option_list = {}
-	end
-	dropdown_name = tostring(dropdown_name or "New Dropdown")
-	callback = typeof(callback) == "function" and callback or function()end
+					function tab_data:AddDropdown(dropdown_name, callback, dropdown_options)
+						local dropdown_data = {}
+						local option_list, default_value
+						if typeof(dropdown_options) == "table" then
+							if dropdown_options[1] ~= nil then
+								option_list = dropdown_options
+								default_value = dropdown_options.default
+							else
+								option_list = dropdown_options.items or dropdown_options.values or {}
+								default_value = dropdown_options.default
+							end
+						else
+							option_list = {}
+						end
+						dropdown_name = tostring(dropdown_name or "New Dropdown")
+						callback = typeof(callback) == "function" and callback or function()end
 
-	local dropdown = Prefabs:FindFirstChild("Dropdown"):Clone()
-	local box = dropdown:FindFirstChild("Box")
-	local objects = box:FindFirstChild("Objects")
-	local indicator = dropdown:FindFirstChild("Indicator")
+						local dropdown = Prefabs:FindFirstChild("Dropdown"):Clone()
+						local box = dropdown:FindFirstChild("Box")
+						local objects = box:FindFirstChild("Objects")
+						local indicator = dropdown:FindFirstChild("Indicator")
+						dropdown.ZIndex = dropdown.ZIndex + (windows * 10)
+						box.ZIndex = box.ZIndex + (windows * 10)
+						objects.ZIndex = objects.ZIndex + (windows * 10)
+						indicator.ZIndex = indicator.ZIndex + (windows * 10)
+						dropdown:GetChildren()[3].ZIndex = dropdown:GetChildren()[3].ZIndex + (windows * 10)
 
-	dropdown.ZIndex = dropdown.ZIndex + (windows * 10)
-	box.ZIndex = 1000 -- ลอยเหนือทุกหน้าต่าง
-	objects.ZIndex = objects.ZIndex + (windows * 10)
-	indicator.ZIndex = indicator.ZIndex + (windows * 10)
-	dropdown:GetChildren()[3].ZIndex = dropdown:GetChildren()[3].ZIndex + (windows * 10)
+						dropdown.Parent = new_tab
+						dropdown.Text = "      " .. dropdown_name
+						box.Size = UDim2.new(1, 0, 0, 0)
 
-	-- ย้าย Box ออกมาไว้ที่ ScreenGui หลักเพื่อไม่ให้ Window/Tab ตัดขอบ
-	box.Parent = imgui
-	box.Visible = false
-	box.Size = UDim2.new(0, 200, 0, 0)
+						local open = false
+						local selectedValue = nil
+						local optionObjects = {}
+						local function selectValue(item, fireCallback)
+							selectedValue = item
+							dropdown.Text = "      [ " .. tostring(item) .. " ]"
+							if fireCallback then pcall(callback, item) end
+						end
+						dropdown.MouseButton1Click:Connect(function()
+							open = not open
 
-	-- ตั้งค่า Scroll ใน Box ให้เลื่อนได้อัตโนมัติเมื่อมีไอเทมเยอะ
-	objects.AutomaticCanvasSize = Enum.AutomaticSize.Y
-	objects.CanvasSize = UDim2.new(0, 0, 0, 0)
+							local len = (#objects:GetChildren() - 1) * 20
+							if #objects:GetChildren() - 1 >= 10 then
+								len = 10 * 20
+								objects.CanvasSize = UDim2.new(0, 0, (#objects:GetChildren() - 1) * 0.1, 0)
+							end
 
-	dropdown.Parent = new_tab
-	dropdown.Text = "      " .. dropdown_name
+							if open then -- Open
+								if dropdown_open then return end
+								dropdown_open = true
+								Resize(box, {Size = UDim2.new(1, 0, 0, len)}, options.tween_time)
+								Resize(indicator, {Rotation = 90}, options.tween_time)
+							else -- Close
+								dropdown_open = false
+								Resize(box, {Size = UDim2.new(1, 0, 0, 0)}, options.tween_time)
+								Resize(indicator, {Rotation = -90}, options.tween_time)
+							end
 
-	local open = false
-	local selectedValue = nil
-	local optionObjects = {}
+						end)
 
-	local function updateBoxPos()
-		box.Position = UDim2.new(
-			0, dropdown.AbsolutePosition.X,
-			0, dropdown.AbsolutePosition.Y + dropdown.AbsoluteSize.Y + 5
-		)
-		box.Size = UDim2.new(0, dropdown.AbsoluteSize.X, 0, box.Size.Y.Offset)
-	end
+						function dropdown_data:Add(n)
+							local object_data = {}
+							n = tostring(n or "New Object")
 
-	local function closeDropdown()
-		if not open then return end
-		open = false
-		dropdown_open = false
-		Resize(box, {Size = UDim2.new(0, dropdown.AbsoluteSize.X, 0, 0)}, options.tween_time)
-		Resize(indicator, {Rotation = -90}, options.tween_time)
-		task.delay(options.tween_time + 0.05, function()
-			if not open then
-				box.Visible = false
-			end
-		end)
-	end
+							local object = Prefabs:FindFirstChild("DropdownButton"):Clone()
 
-	local function selectValue(item, fireCallback)
-		selectedValue = item
-		dropdown.Text = "      [ " .. tostring(item) .. " ]"
-		if fireCallback then pcall(callback, item) end
-	end
+							object.Parent = objects
+							object.Text = n
+							table.insert(optionObjects, {value = n, object = object})
+							object.ZIndex = object.ZIndex + (windows * 10)
 
-	dropdown.MouseButton1Click:Connect(function()
-		if open then
-			closeDropdown()
-		else
-			if dropdown_open then return end
-			open = true
-			dropdown_open = true
+							object.MouseEnter:Connect(function()
+								object.BackgroundColor3 = options.main_color
+							end)
+							object.MouseLeave:Connect(function()
+								object.BackgroundColor3 = Color3.fromRGB(33, 34, 36)
+							end)
 
-			local count = #objects:GetChildren() - 1
-			local len = count * 20
-			if count >= 10 then
-				len = 10 * 20
-			end
+							if open then
+								local len = (#objects:GetChildren() - 1) * 20
+								if #objects:GetChildren() - 1 >= 10 then
+									len = 10 * 20
+									objects.CanvasSize = UDim2.new(0, 0, (#objects:GetChildren() - 1) * 0.1, 0)
+								end
+								Resize(box, {Size = UDim2.new(1, 0, 0, len)}, options.tween_time)
+							end
 
-			updateBoxPos()
-			box.Size = UDim2.new(0, dropdown.AbsoluteSize.X, 0, 0)
-			box.Visible = true
+							object.MouseButton1Click:Connect(function()
+								if dropdown_open then
+									selectValue(n, true)
+									dropdown_open = false
+									open = false
+									Resize(box, {Size = UDim2.new(1, 0, 0, 0)}, options.tween_time)
+									Resize(indicator, {Rotation = -90}, options.tween_time)
+								end
+							end)
 
-			Resize(box, {Size = UDim2.new(0, dropdown.AbsoluteSize.X, 0, len)}, options.tween_time)
-			Resize(indicator, {Rotation = 90}, options.tween_time)
+							function object_data:Remove()
+								object:Destroy()
+							end
 
-			-- อัปเดตตำแหน่งตามหน้าต่าง/การเลื่อนจอทุกเฟรม
-			task.spawn(function()
-				while open and box.Parent do
-					updateBoxPos()
-					RS.RenderStepped:Wait()
-				end
-			end)
-		end
-	end)
+							return object, object_data
+						end
 
-	function dropdown_data:Add(n)
-		local object_data = {}
-		n = tostring(n or "New Object")
+						function dropdown_data:Get() return selectedValue end
+						function dropdown_data:Set(item)
+							local wanted = tostring(item)
+							for _, entry in ipairs(optionObjects) do
+								if entry.value == wanted then selectValue(entry.value, true); return true end
+							end
+							return false
+						end
+						for _, item in ipairs(option_list) do dropdown_data:Add(item) end
+						if default_value ~= nil then
+							dropdown_data:Set(default_value)
+						elseif option_list[1] ~= nil then
+							selectValue(tostring(option_list[1]), false)
+						end
 
-		local object = Prefabs:FindFirstChild("DropdownButton"):Clone()
-
-		object.Parent = objects
-		object.Text = "      " .. n
-		table.insert(optionObjects, {value = n, object = object})
-		object.ZIndex = object.ZIndex + (windows * 10)
-
-		object.MouseEnter:Connect(function()
-			object.BackgroundColor3 = options.main_color
-		end)
-		object.MouseLeave:Connect(function()
-			object.BackgroundColor3 = Color3.fromRGB(33, 34, 36)
-		end)
-
-		if open then
-			local count = #objects:GetChildren() - 1
-			local len = count * 20
-			if count >= 10 then
-				len = 10 * 20
-			end
-			Resize(box, {Size = UDim2.new(0, dropdown.AbsoluteSize.X, 0, len)}, options.tween_time)
-		end
-
-		object.MouseButton1Click:Connect(function()
-			if open then
-				selectValue(n, true)
-				closeDropdown()
-			end
-		end)
-
-		function object_data:Remove()
-			object:Destroy()
-		end
-
-		return object, object_data
-	end
-
-	function dropdown_data:Get() return selectedValue end
-	function dropdown_data:Set(item)
-		local wanted = tostring(item)
-		for _, entry in ipairs(optionObjects) do
-			if entry.value == wanted then selectValue(entry.value, true); return true end
-		end
-		return false
-	end
-
-	for _, item in ipairs(option_list) do dropdown_data:Add(item) end
-	if default_value ~= nil then
-		dropdown_data:Set(default_value)
-	elseif option_list[1] ~= nil then
-		selectValue(tostring(option_list[1]), false)
-	end
-
-	return dropdown_data, dropdown
-end
+						return dropdown_data, dropdown
+					end
 
 					function tab_data:AddColorPicker(callback, color_options)
 						local color_picker_data = {}
