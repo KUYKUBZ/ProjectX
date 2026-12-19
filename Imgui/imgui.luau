@@ -239,23 +239,19 @@ Tab.Visible = false
 Tab.ClipsDescendants = true
 
 -- Scrolling Settings
-Tab.Active = true
-Tab.ScrollingEnabled = true
-Tab.ScrollingDirection = Enum.ScrollingDirection.Y
-Tab.AutomaticCanvasSize = Enum.AutomaticSize.Y
 Tab.CanvasSize = UDim2.new(0, 0, 0, 0)
+Tab.AutomaticCanvasSize = Enum.AutomaticSize.Y
+Tab.ScrollingDirection = Enum.ScrollingDirection.Y
 Tab.ScrollBarThickness = 4
-Tab.ElasticBehavior = Enum.ElasticBehavior.WhenScrollable
+Tab.ScrollBarImageColor3 = Color3.fromRGB(100, 100, 100)
 
--- Layout
 UIListLayout_2.Parent = Tab
 UIListLayout_2.SortOrder = Enum.SortOrder.LayoutOrder
 UIListLayout_2.Padding = UDim.new(0, 5)
 
--- Bottom Space
 local BottomPadding = Instance.new("UIPadding")
 BottomPadding.Parent = Tab
-BottomPadding.PaddingBottom = UDim.new(0, 30)
+BottomPadding.PaddingBottom = UDim.new(0, 20)
 
 TextBox.Parent = Prefabs
 TextBox.BackgroundColor3 = Color3.new(1, 1, 1)
