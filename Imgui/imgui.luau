@@ -31,7 +31,7 @@ local TabSelection = Instance.new("ImageLabel")
 local TabButtons = Instance.new("Frame")
 local UIListLayout = Instance.new("UIListLayout")
 local Frame = Instance.new("Frame")
-local Tab = Instance.new("Frame")
+local Tab = Instance.new("ScrollingFrame")
 local UIListLayout_2 = Instance.new("UIListLayout")
 local TextBox = Instance.new("TextBox")
 local TextBox_Roundify_4px = Instance.new("ImageLabel")
@@ -224,8 +224,17 @@ Tab.Name = "Tab"
 Tab.Parent = Prefabs
 Tab.BackgroundColor3 = Color3.new(1, 1, 1)
 Tab.BackgroundTransparency = 1
+Tab.BorderSizePixel = 0
 Tab.Size = UDim2.new(1, 0, 1, 0)
 Tab.Visible = false
+Tab.ClipsDescendants = true
+
+-- Scrolling Settings
+Tab.CanvasSize = UDim2.new(0, 0, 0, 0)
+Tab.AutomaticCanvasSize = Enum.AutomaticSize.Y
+Tab.ScrollingDirection = Enum.ScrollingDirection.Y
+Tab.ScrollBarThickness = 4
+Tab.ScrollBarImageColor3 = Color3.fromRGB(100, 100, 100)
 
 UIListLayout_2.Parent = Tab
 UIListLayout_2.SortOrder = Enum.SortOrder.LayoutOrder
