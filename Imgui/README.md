@@ -36,7 +36,7 @@ Replace `RAW_URL_HERE` with the raw URL of your hosted `imgui.luau` file.
 local Library = loadstring(game:HttpGet("RAW_URL_HERE"))()
 
 local Window = Library:AddWindow("Example Window", {
-    main_color = Color3.fromRGB(35, 120, 200),
+    main_color = Color3.fromRGB(41, 74, 122),,
     min_size = Vector2.new(400, 300),
     toggle_key = Enum.KeyCode.RightShift,
     can_resize = true,
