@@ -231,7 +231,7 @@ Tab.ClipsDescendants = true
 
 -- Scrolling Settings
 Tab.CanvasSize = UDim2.new(0, 0, 0, 0)
-Tab.AutomaticCanvasSize = Enum.AutomaticSize.Y
+Tab.AutomaticCanvasSize = Enum.AutomaticSize.None
 Tab.ScrollingDirection = Enum.ScrollingDirection.Y
 Tab.ScrollBarThickness = 4
 Tab.ScrollBarImageColor3 = Color3.fromRGB(100, 100, 100)
@@ -240,9 +240,16 @@ UIListLayout_2.Parent = Tab
 UIListLayout_2.SortOrder = Enum.SortOrder.LayoutOrder
 UIListLayout_2.Padding = UDim.new(0, 5)
 
-local BottomPadding = Instance.new("UIPadding")
-BottomPadding.Parent = Tab
-BottomPadding.PaddingBottom = UDim.new(0, 20)
+-- Dynamic Canvas Size
+local function UpdateCanvas()
+    Tab.CanvasSize = UDim2.new(
+        0, 0, 0,
+        UIListLayout_2.AbsoluteContentSize.Y + 20
+    )
+end
+
+UIListLayout_2:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(UpdateCanvas)
+UpdateCanvas()
 
 TextBox.Parent = Prefabs
 TextBox.BackgroundColor3 = Color3.new(1, 1, 1)
