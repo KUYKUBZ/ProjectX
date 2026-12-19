@@ -25,7 +25,7 @@ Place `imgui.luau` somewhere accessible to your script, then load it using the m
 Example using `loadstring`:
 
 ```lua
-local Library = loadstring(game:HttpGet("RAW_URL_HERE"))()
+local Library = loadstring(game:HttpGet("[RAW_URL_HERE](https://raw.githubusercontent.com/KUYKUBZ/ProjectX/refs/heads/main/Imgui/imgui.luau")"))()
 ```
 
 Replace `RAW_URL_HERE` with the raw URL of your hosted `imgui.luau` file.
