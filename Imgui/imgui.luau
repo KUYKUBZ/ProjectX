@@ -1195,7 +1195,7 @@ end
 						return button
 					end
 
-					function tab_data:AddSwitch(switch_text, callback) -- [Switch]
+					function tab_data:AddSwitch(switch_text, callback, default_value) -- [Switch]
 						local switch_data = {}
 
 						switch_text = tostring(switch_text or "New Switch")
@@ -1219,7 +1219,12 @@ end
 							end
 						end)
 
-						local toggled = false
+						if typeof(default_value) == "table" then default_value = default_value.default end
+						local toggled = (typeof(default_value) == "boolean") and default_value or false
+						switch.Text = toggled and utf8.char(10003) or ""
+						function switch_data:Get()
+							return toggled
+						end
 						switch.MouseButton1Click:Connect(function()
 							toggled = not toggled
 							switch.Text = toggled and utf8.char(10003) or ""
@@ -1229,8 +1234,9 @@ end
 						function switch_data:Set(bool)
 							toggled = (typeof(bool) == "boolean") and bool or false
 							switch.Text = toggled and utf8.char(10003) or ""
-							pcall(callback,toggled)
+							pcall(callback, toggled)
 						end
+						pcall(callback, toggled)
 
 						return switch_data, switch
 					end
@@ -1240,13 +1246,15 @@ end
 						callback = typeof(callback) == "function" and callback or function()end
 						textbox_options = typeof(textbox_options) == "table" and textbox_options or {["clear"] = true}
 						textbox_options = {
-							["clear"] = ((textbox_options.clear) == true)
+							["clear"] = (textbox_options.clear == true),
+							["default"] = tostring(textbox_options.default or "")
 						}
 
 						local textbox = Prefabs:FindFirstChild("TextBox"):Clone()
 
 						textbox.Parent = new_tab
 						textbox.PlaceholderText = textbox_text
+						textbox.Text = textbox_options.default
 						textbox.ZIndex = textbox.ZIndex + (windows * 10)
 						textbox:GetChildren()[1].ZIndex = textbox:GetChildren()[1].ZIndex + (windows * 10)
 
@@ -1261,7 +1269,11 @@ end
 							end
 						end)
 
-						return textbox
+						local textbox_data = {}
+						function textbox_data:Get() return textbox.Text end
+						function textbox_data:Set(text) textbox.Text = tostring(text or "") end
+						textbox_data.Object = textbox
+						return textbox_data, textbox
 					end
 
 					function tab_data:AddSlider(slider_text, callback, slider_options)
@@ -1271,9 +1283,11 @@ end
 						callback = typeof(callback) == "function" and callback or function()end
 						slider_options = typeof(slider_options) == "table" and slider_options or {}
 						slider_options = {
-							["min"] = slider_options.min or 0,
-							["max"] = slider_options.max or 100,
-							["readonly"] = slider_options.readonly or false,
+							["min"] = tonumber(slider_options.min) or 0,
+							["max"] = tonumber(slider_options.max) or 100,
+							["default"] = tonumber(slider_options.default) or tonumber(slider_options.min) or 0,
+							["step"] = math.abs(tonumber(slider_options.step) or 1),
+							["readonly"] = slider_options.readonly == true,
 						}
 
 						local slider = Prefabs:FindFirstChild("Slider"):Clone()
@@ -1290,29 +1304,46 @@ end
 
 						title.Text = slider_text
 
-						do -- Slider Math (Mouse + Touch)
-							slider.Active = true
-							local activeInput = nil
-							local held = false
+							do -- Slider Math (Mouse + Touch, configurable step)
+								slider.Active = true
+								local activeInput = nil
+								local held = false
 
-							local function updateSlider(inputObject)
-								if slider_options.readonly or not slider.Parent then return end
-								local pointerX
-								if inputObject and inputObject.UserInputType == Enum.UserInputType.Touch then
-									pointerX = inputObject.Position.X
-								else
-									pointerX = UIS:GetMouseLocation().X
+								local function snapValue(rawValue)
+									local minv, maxv = slider_options.min, slider_options.max
+									local step = slider_options.step > 0 and slider_options.step or 1
+									local snapped = minv + math.floor(((rawValue - minv) / step) + 0.5) * step
+									return math.clamp(snapped, minv, maxv)
 								end
-								local width = math.max(slider.AbsoluteSize.X, 1)
-								local x = math.clamp((pointerX - slider.AbsolutePosition.X) / width, 0, 1)
-								local p = math.floor(x * 100 + 0.5)
-								local minv, maxv = slider_options.min, slider_options.max
-								local sel_value = math.floor((minv + ((maxv - minv) * p / 100)) + 0.5)
-								indicator.Size = UDim2.new(x, 0, 0, 20)
-								value.Text = tostring(sel_value)
-								pcall(callback, sel_value)
-							end
 
+								local function formatValue(number)
+									local stepText = tostring(slider_options.step)
+									local decimalPart = string.match(stepText, "%.(%d+)")
+									local decimals = math.min(decimalPart and #decimalPart or 0, 8)
+									local formatted = string.format("%." .. decimals .. "f", number)
+									if decimals > 0 then
+										formatted = formatted:gsub("0+$", ""):gsub("%.$", "")
+									end
+									return formatted
+								end
+
+								local function updateSlider(inputObject)
+									if slider_options.readonly or not slider.Parent then return end
+									local pointerX
+									if inputObject and inputObject.UserInputType == Enum.UserInputType.Touch then
+										pointerX = inputObject.Position.X
+									else
+										pointerX = UIS:GetMouseLocation().X
+									end
+									local width = math.max(slider.AbsoluteSize.X, 1)
+									local x = math.clamp((pointerX - slider.AbsolutePosition.X) / width, 0, 1)
+									local minv, maxv = slider_options.min, slider_options.max
+									local sel_value = snapValue(minv + ((maxv - minv) * x))
+									local ratio = maxv == minv and 0 or (sel_value - minv) / (maxv - minv)
+									indicator.Size = UDim2.new(ratio, 0, 0, 20)
+									value.Text = formatValue(sel_value)
+									pcall(callback, sel_value)
+								end
 							slider.InputBegan:Connect(function(inputObject)
 								local inputType = inputObject.UserInputType
 								if not slider_options.readonly and (inputType == Enum.UserInputType.MouseButton1 or inputType == Enum.UserInputType.Touch) then
@@ -1341,18 +1372,22 @@ end
 								end
 							end)
 
+							function slider_data:Get()
+								return tonumber(value.Text) or slider_options.min
+							end
+
 							function slider_data:Set(new_value)
 								local minv, maxv = slider_options.min, slider_options.max
-								local sel_value = math.clamp(tonumber(new_value) or minv, minv, maxv)
+								local sel_value = snapValue(math.clamp(tonumber(new_value) or minv, minv, maxv))
 								local range = maxv - minv
 								local ratio = range == 0 and 0 or (sel_value - minv) / range
 
 								Resize(indicator, {Size = UDim2.new(ratio, 0, 0, 20)}, options.tween_time)
-								value.Text = tostring(sel_value)
+								value.Text = formatValue(sel_value)
 								pcall(callback, sel_value)
 							end
 
-							slider_data:Set(slider_options["min"])
+							slider_data:Set(slider_options["default"])
 						end
 
 						return slider_data, slider
@@ -1392,10 +1427,12 @@ end
 						local keybind = keybind_options.standard
 
 						function keybind_data:SetKeybind(Keybind)
+							if typeof(Keybind) ~= "EnumItem" then return end
 							local key = shortkeys[Keybind.Name] or Keybind.Name
 							input.Text = key
 							keybind = Keybind
 						end
+						function keybind_data:GetKeybind() return keybind end
 
 						UIS.InputBegan:Connect(function(a, b)
 							if checks.binding then
@@ -1423,8 +1460,20 @@ end
 						return keybind_data, keybind
 					end
 
-					function tab_data:AddDropdown(dropdown_name, callback)
+					function tab_data:AddDropdown(dropdown_name, callback, dropdown_options)
 						local dropdown_data = {}
+						local option_list, default_value
+						if typeof(dropdown_options) == "table" then
+							if dropdown_options[1] ~= nil then
+								option_list = dropdown_options
+								default_value = dropdown_options.default
+							else
+								option_list = dropdown_options.items or dropdown_options.values or {}
+								default_value = dropdown_options.default
+							end
+						else
+							option_list = {}
+						end
 						dropdown_name = tostring(dropdown_name or "New Dropdown")
 						callback = typeof(callback) == "function" and callback or function()end
 
@@ -1443,6 +1492,13 @@ end
 						box.Size = UDim2.new(1, 0, 0, 0)
 
 						local open = false
+						local selectedValue = nil
+						local optionObjects = {}
+						local function selectValue(item, fireCallback)
+							selectedValue = item
+							dropdown.Text = "      [ " .. tostring(item) .. " ]"
+							if fireCallback then pcall(callback, item) end
+						end
 						dropdown.MouseButton1Click:Connect(function()
 							open = not open
 
@@ -1473,6 +1529,7 @@ end
 
 							object.Parent = objects
 							object.Text = n
+							table.insert(optionObjects, {value = n, object = object})
 							object.ZIndex = object.ZIndex + (windows * 10)
 
 							object.MouseEnter:Connect(function()
@@ -1493,12 +1550,11 @@ end
 
 							object.MouseButton1Click:Connect(function()
 								if dropdown_open then
-									dropdown.Text = "      [ " .. n .. " ]"
+									selectValue(n, true)
 									dropdown_open = false
 									open = false
 									Resize(box, {Size = UDim2.new(1, 0, 0, 0)}, options.tween_time)
 									Resize(indicator, {Rotation = -90}, options.tween_time)
-									pcall(callback, n)
 								end
 							end)
 
@@ -1509,11 +1565,28 @@ end
 							return object, object_data
 						end
 
+						function dropdown_data:Get() return selectedValue end
+						function dropdown_data:Set(item)
+							local wanted = tostring(item)
+							for _, entry in ipairs(optionObjects) do
+								if entry.value == wanted then selectValue(entry.value, true); return true end
+							end
+							return false
+						end
+						for _, item in ipairs(option_list) do dropdown_data:Add(item) end
+						if default_value ~= nil then
+							dropdown_data:Set(default_value)
+						elseif option_list[1] ~= nil then
+							selectValue(tostring(option_list[1]), false)
+						end
+
 						return dropdown_data, dropdown
 					end
 
-					function tab_data:AddColorPicker(callback)
+					function tab_data:AddColorPicker(callback, color_options)
 						local color_picker_data = {}
+						color_options = typeof(color_options) == "table" and color_options or {}
+						local default_color = typeof(color_options.default) == "Color3" and color_options.default or Color3.new(1, 1, 1)
 						callback = typeof(callback) == "function" and callback or function()end
 
 						local color_picker = Prefabs:FindFirstChild("ColorPicker"):Clone()
@@ -1529,9 +1602,7 @@ end
 						saturation.ZIndex = saturation.ZIndex + (windows * 10)
 
 						do -- Color Picker Math
-							local h = 0
-							local s = 1
-							local v = 1
+							local h, s, v = default_color:ToHSV()
 
 							local function update()
 								local color = Color3.fromHSV(h, s, v)
@@ -1610,13 +1681,15 @@ end
 								end
 							end)
 
+							function color_picker_data:Get() return sample.ImageColor3 end
 							function color_picker_data:Set(color)
 								color = typeof(color) == "Color3" and color or Color3.new(1, 1, 1)
-								local h2, s2, v2 = rgbtohsv(color.r * 255, color.g * 255, color.b * 255)
+								h, s, v = color:ToHSV()
 								sample.ImageColor3 = color
-								saturation.ImageColor3 = Color3.fromHSV(h2, 1, 1)
+								saturation.ImageColor3 = Color3.fromHSV(h, 1, 1)
 								pcall(callback, color)
 							end
+							pcall(callback, default_color)
 						end
 
 						return color_picker_data, color_picker
