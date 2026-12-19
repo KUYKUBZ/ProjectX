@@ -240,6 +240,10 @@ UIListLayout_2.Parent = Tab
 UIListLayout_2.SortOrder = Enum.SortOrder.LayoutOrder
 UIListLayout_2.Padding = UDim.new(0, 5)
 
+local BottomPadding = Instance.new("UIPadding")
+BottomPadding.Parent = Tab
+BottomPadding.PaddingBottom = UDim.new(0, 20)
+
 TextBox.Parent = Prefabs
 TextBox.BackgroundColor3 = Color3.new(1, 1, 1)
 TextBox.BackgroundTransparency = 1
