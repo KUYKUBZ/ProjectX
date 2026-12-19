@@ -225,7 +225,7 @@ Tab.Parent = Prefabs
 Tab.BackgroundColor3 = Color3.new(1, 1, 1)
 Tab.BackgroundTransparency = 1
 Tab.BorderSizePixel = 0
-Tab.Size = UDim2.new(1, 0, 1, -10)
+Tab.Size = UDim2.new(1, 0, 1, 0)
 Tab.Visible = false
 Tab.ClipsDescendants = true
 
