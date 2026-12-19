@@ -7,7 +7,7 @@
 ## 🚀 การเริ่มต้นใช้งาน (Setup)
 
 ```lua
-local library = loadstring(game:HttpGet("YOUR_SCRIPT_URL"))()
+local library = loadstring(game:HttpGet("https://raw.githubusercontent.com/KUYKUBZ/ProjectX/refs/heads/main/Imgui/src.luau"))()
 
 -- สร้างหน้าต่างหลัก
 local Window = library:AddWindow("My Script", {
