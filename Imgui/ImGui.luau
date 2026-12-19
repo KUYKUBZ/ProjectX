@@ -242,7 +242,7 @@ UIListLayout_2.Padding = UDim.new(0, 5)
 
 local BottomPadding = Instance.new("UIPadding")
 BottomPadding.Parent = Tab
-BottomPadding.PaddingBottom = UDim.new(0, 5)
+BottomPadding.PaddingBottom = UDim.new(0, 7)
 
 TextBox.Parent = Prefabs
 TextBox.BackgroundColor3 = Color3.new(1, 1, 1)
