@@ -1,204 +1,425 @@
-# UI Engine v2 (v1.3a) Documentation
+Roblox GUI Library สร้างโดย Singularity และปรับแต่งเพิ่มเติมโดย KUYKUBZ รองรับการสร้าง Window, Tab, Folder และ Elements โดยสามารถเพิ่ม Elements ลงบน Window ได้โดยตรงโดยไม่จำเป็นต้องสร้าง Tab ก่อน
 
-ไลบรารีสำหรับสร้าง GUI บน Roblox (สร้างโดย Singularity และปรับแต่งเพิ่มเติมให้รองรับการใส่ Element ลงบน Window โดยตรงได้โดยไม่ต้องสร้าง Tab ก่อน)
+Features
+
+- Window และ Tab Management
+- เพิ่ม Elements ลง Window โดยตรง
+- Folder รองรับ Elements ทุกประเภท
+- Default Values สำหรับ Elements
+- Dropdown รองรับการกำหนดรายการผ่าน Table
+- Slider รองรับ Step เช่น "1", "10", "0.1", "0.01"
+- Slider รองรับ Mouse และ Touch
+- Window Resize รองรับ Touch
+- Get / Set สำหรับ Elements ที่รองรับ
+- รองรับ Callback
+- UI Toggle ด้วย Keybind
 
 ---
 
-## 🚀 การเริ่มต้นใช้งาน (Setup)
+1. Installation
 
-```lua
-local library = loadstring(game:HttpGet("https://raw.githubusercontent.com/KUYKUBZ/ProjectX/refs/heads/main/Imgui/src.luau"))()
+local library = loadstring(game:HttpGet(
+    "https://raw.githubusercontent.com/KUYKUBZ/ProjectX/refs/heads/main/Imgui/src.luau"
+))()
 
--- สร้างหน้าต่างหลัก
+2. Create Window
+
 local Window = library:AddWindow("My Script", {
-    main_color = Color3.fromRGB(41, 74, 122), -- สีหลักของ UI
-    min_size = Vector2.new(400, 300),        -- ขนาดเริ่มต้นและขนาดต่ำสุด
-    toggle_key = Enum.KeyCode.RightShift,     -- ปุ่มเปิด/ปิด UI
-    can_resize = true                         -- อนุญาตให้ลากขยายหน้าต่างได้
+    main_color = Color3.fromRGB(41, 74, 122),
+    min_size = Vector2.new(400, 300),
+    toggle_key = Enum.KeyCode.RightShift,
+    can_resize = true
 })
-```
 
----
+Window Options
 
-## 📚 สารบัญเมธอด (API Reference)
+Option| Type| Default
+main_color| Color3| Library Default
+min_size| Vector2| Library Default
+toggle_key| Enum.KeyCode| RightShift
+can_resize| boolean| true
 
-### 1. Library Methods
-เมธอดหลักของตัวไลบรารี
+3. Library Methods
 
-| เมธอด (Method) | พารามิเตอร์ (Parameters) | ค่าที่ส่งกลับ (Returns) | คำอธิบาย |
-| :--- | :--- | :--- | :--- |
-| `library:AddWindow(title, options)` | `title` (string)<br>`options` (table - optional) | `window_data` (table)<br>`Window` (Instance) | สร้างหน้าต่าง UI ใหม่ หากไม่ใส่ `options` จะใช้ค่าเริ่มต้น (`ui_options`) |
-| `library:FormatWindows()` | ไม่มี | ไม่มี | จัดเรียงตำแหน่งหน้าต่างทั้งหมดที่มีอยู่ให้อยู่ในแนวเดียวกันอัตโนมัติ |
+Method| Description
+"library:AddWindow(title, options)"| สร้าง Window
+"library:FormatWindows()"| จัดเรียง Window
 
----
+4. Window Methods
 
-### 2. Window Methods
-เมธอดสำหรับจัดการหน้าต่าง (หมายเหตุ: เมธอดของ Tab ทั้งหมดสามารถเรียกใช้ผ่าน `Window` ได้โดยตรงเช่นกัน หากไม่ได้สร้าง Tab แยก)
+Method| Description
+"Window:AddTab(name)"| สร้าง Tab
+"Window:AddLabel(...)"| สร้าง Label
+"Window:AddButton(...)"| สร้าง Button
+"Window:AddSwitch(...)"| สร้าง Switch
+"Window:AddTextBox(...)"| สร้าง TextBox
+"Window:AddSlider(...)"| สร้าง Slider
+"Window:AddKeybind(...)"| สร้าง Keybind
+"Window:AddDropdown(...)"| สร้าง Dropdown
+"Window:AddColorPicker(...)"| สร้าง ColorPicker
+"Window:AddConsole(...)"| สร้าง Console
+"Window:AddHorizontalAlignment()"| สร้าง Horizontal Row
+"Window:AddFolder(name)"| สร้าง Folder
 
-| เมธอด (Method) | พารามิเตอร์ (Parameters) | ค่าที่ส่งกลับ (Returns) | คำอธิบาย |
-| :--- | :--- | :--- | :--- |
-| `Window:AddTab(tab_name)` | `tab_name` (string) | `tab_data` (table)<br>`new_tab` (Instance) | สร้างแท็บใหม่ด้านบนของหน้าต่าง |
+Window สามารถเรียกใช้ Element Methods ได้โดยตรงโดยไม่ต้องสร้าง Tab ก่อน
 
----
+5. Tab Methods
 
-### 3. Tab & Element Methods
-เมธอดสำหรับสร้าง UI Elements ต่างๆ (เรียกใช้ได้ทั้งบน `Tab`, `Window`, และ `Folder`)
-
-#### 🔹 `tab:Show()`
-แสดงแท็บนี้และซ่อนแท็บอื่น
-```lua
 local MainTab = Window:AddTab("Main")
-MainTab:Show() -- บังคับเปิดหน้าแท็บนี้ทันที
-```
+MainTab:Show()
 
-#### 🔹 `tab:AddLabel(label_text)`
-สร้างข้อความ (รองรับการขึ้นบรรทัดใหม่ `\n` และปรับความสูงอัตโนมัติ)
-* **Returns:** `label_data` (table), `label` (TextLabel)
-* **Sub-methods:**
-  * `label_data:Set(new_text)` — เปลี่ยนข้อความ
-  * `label_data:Get()` — ดึงข้อความปัจจุบัน
-  * `label_data:SetColor(color)` — เปลี่ยนสีข้อความ (`Color3`)
-  * `label_data:SetVisible(bool)` — ซ่อนหรือแสดงข้อความ (`true` / `false`)
+"Show()" ใช้แสดง Tab ที่ต้องการและซ่อน Tab อื่น
 
-```lua
-local InfoLabel = MainTab:AddLabel("สถานะ: กำลังรอ...")
-InfoLabel:Set("สถานะ: พร้อมใช้งาน\nบรรทัดที่ 2")
-InfoLabel:SetColor(Color3.fromRGB(0, 255, 0))
-```
+Tab รองรับ Element Methods ทั้งหมดเช่นเดียวกับ Window
 
-#### 🔹 `tab:AddButton(button_text, callback)`
-สร้างปุ่มกดพร้อมเอฟเฟกต์ Ripple
-* **Returns:** `button` (TextButton)
+---
 
-```lua
+Elements
+
+6. Label
+
+สร้างข้อความ สามารถขึ้นบรรทัดใหม่ได้ด้วย "\n"
+
+local Label = MainTab:AddLabel("Status: Ready")
+
+Label:Set("Status: Running")
+Label:SetColor(Color3.fromRGB(0, 255, 0))
+Label:SetVisible(true)
+
+print(Label:Get())
+
+Methods
+
+Method| Description
+"Set(text)"| เปลี่ยนข้อความ
+"Get()"| อ่านข้อความ
+"SetColor(color)"| เปลี่ยนสี
+"SetVisible(bool)"| ซ่อน / แสดง
+
+7. Button
+
 MainTab:AddButton("Click Me", function()
-    print("กดปุ่มแล้ว!")
-end)
-```
-
-#### 🔹 `tab:AddSwitch(switch_text, callback)`
-สร้างสวิตช์เปิด/ปิด (Checkbox)
-* **Returns:** `switch_data` (table), `switch` (TextButton)
-* **Sub-methods:**
-  * `switch_data:Set(bool)` — กำหนดสถานะเปิด/ปิด (`true` / `false`) และเรียก `callback` ทันที
-
-```lua
-local AutoFarm = MainTab:AddSwitch("Auto Farm", function(state)
-    print("สถานะ Auto Farm:", state)
-end)
-AutoFarm:Set(true) -- สั่งเปิดอัตโนมัติ
-```
-
-#### 🔹 `tab:AddTextBox(textbox_text, callback, textbox_options)`
-สร้างช่องกรอกข้อความ (ทำงานเมื่อกด Enter / FocusLost)
-* **Options:** `{ clear = true }` (ล้างข้อความหลังกด Enter หรือไม่ ค่าเริ่มต้นคือ `true`)
-* **Returns:** `textbox` (TextBox)
-
-```lua
-MainTab:AddTextBox("ใส่ชื่อผู้เล่น...", function(text)
-    print("ข้อความที่พิมพ์:", text)
-end, { clear = false })
-```
-
-#### 🔹 `tab:AddSlider(slider_text, callback, slider_options)`
-สร้างแถบเลื่อนปรับค่าตัวเลข
-* **Options:** `{ min = 0, max = 100, readonly = false }`
-* **Returns:** `slider_data` (table), `slider` (ImageLabel)
-* **Sub-methods:**
-  * `slider_data:Set(new_value)` — ตั้งค่าตำแหน่ง Slider (รับค่า `0 - 100` คิดเป็นเปอร์เซ็นต์ของแถบ)
-
-```lua
-local SpeedSlider = MainTab:AddSlider("WalkSpeed", function(val)
-    game.Players.LocalPlayer.Character.Humanoid.WalkSpeed = val
-end, { min = 16, max = 200, readonly = false })
-
-SpeedSlider:Set(50) -- ตั้งค่าแถบไว้ที่ 50%
-```
-
-#### 🔹 `tab:AddKeybind(keybind_name, callback, keybind_options)`
-สร้างปุ่มตั้งค่าคีย์ลัด
-* **Options:** `{ standard = Enum.KeyCode.RightShift }` (ปุ่มเริ่มต้น)
-* **Returns:** `keybind_data` (table), `keybind` (Enum.KeyCode)
-* **Sub-methods:**
-  * `keybind_data:SetKeybind(KeyCode)` — เปลี่ยนปุ่มคีย์ลัดผ่านโค้ด
-
-```lua
-local MyBind = MainTab:AddKeybind("Fly Toggle", function(key)
-    print("กดคีย์ลัด:", key.Name)
-end, { standard = Enum.KeyCode.F })
-```
-
-#### 🔹 `tab:AddDropdown(dropdown_name, callback)`
-สร้างเมนูตัวเลือกแบบเลื่อนลง
-* **Returns:** `dropdown_data` (table), `dropdown` (TextButton)
-* **Sub-methods:**
-  * `dropdown_data:Add(name)` — เพิ่มตัวเลือกใหม่ ส่งกลับ `object` (TextButton) และ `object_data` (ซึ่งมีเมธอด `:Remove()` สำหรับลบตัวเลือกนั้น)
-
-```lua
-local WeaponDrop = MainTab:AddDropdown("เลือกอาวุธ", function(selected)
-    print("เลือก:", selected)
+    print("Button Clicked!")
 end)
 
-local obj1, obj1_data = WeaponDrop:Add("Sword")
-local obj2, obj2_data = WeaponDrop:Add("Gun")
--- obj2_data:Remove() -- ใช้สำหรับลบตัวเลือกออก
-```
+8. Switch
 
-#### 🔹 `tab:AddColorPicker(callback)`
-สร้างตารางเลือกสี (Palette + Saturation)
-* **Returns:** `color_picker_data` (table), `color_picker` (ImageLabel)
-* **Sub-methods:**
-  * `color_picker_data:Set(color)` — กำหนดสีเริ่มต้น (`Color3`)
+local Switch = MainTab:AddSwitch("Auto Farm", function(state)
+    print("Auto Farm:", state)
+end, false)
 
-```lua
-local ESPColor = MainTab:AddColorPicker(function(color)
-    print("สีที่เลือก:", color)
+Switch:Set(true)
+
+Default
+
+local Switch = MainTab:AddSwitch("Enabled", function(state)
+    print(state)
+end, true)
+
+Methods
+
+Method| Description
+"Set(bool)"| กำหนดสถานะ
+
+9. TextBox
+
+local TextBox = MainTab:AddTextBox("Username", function(text)
+    print(text)
+end, {
+    default = "Player",
+    clear = false
+})
+
+Options
+
+Option| Description
+default| ข้อความเริ่มต้น
+clear| ล้างข้อความหลังส่ง
+
+Default ของ "clear" คือ "true"
+
+10. Slider
+
+Slider รองรับการกำหนด Minimum, Maximum, Default และ Step
+
+Step = 1
+
+local Slider = MainTab:AddSlider("Speed", function(value)
+    print(value)
+end, {
+    min = 0,
+    max = 100,
+    default = 50,
+    step = 1,
+    readonly = false
+})
+
+Step = 10
+
+local Slider = MainTab:AddSlider("Speed", function(value)
+    print(value)
+end, {
+    min = 0,
+    max = 100,
+    default = 50,
+    step = 10
+})
+
+Step = 0.1
+
+local Slider = MainTab:AddSlider("Precision", function(value)
+    print(value)
+end, {
+    min = 0,
+    max = 10,
+    default = 1,
+    step = 0.1
+})
+
+Step = 0.01
+
+local Slider = MainTab:AddSlider("Accuracy", function(value)
+    print(value)
+end, {
+    min = 0,
+    max = 1,
+    default = 0.5,
+    step = 0.01
+})
+
+Slider Options
+
+Option| Description
+min| ค่าต่ำสุด
+max| ค่าสูงสุด
+default| ค่าเริ่มต้น
+step| ระยะการเพิ่ม / ลด
+readonly| กำหนดสถานะ Read Only
+
+Slider Methods
+
+Slider:Set(50)
+
+ใช้กำหนดตำแหน่ง Slider ตาม API ของ Library
+
+11. Dropdown
+
+Dropdown รองรับการใส่รายการผ่าน Table โดยไม่ต้องเรียก "Add()" ทีละรายการ
+
+Table Format
+
+local Dropdown = MainTab:AddDropdown("Select Number", function(value)
+    print("Selected:", value)
+end, {
+    1, 2, 3, 4
+})
+
+String Options
+
+local Dropdown = MainTab:AddDropdown("Select Weapon", function(value)
+    print(value)
+end, {
+    "Sword",
+    "Gun",
+    "Bow",
+    "Knife"
+})
+
+Default Selection
+
+local Dropdown = MainTab:AddDropdown("Select", function(value)
+    print(value)
+end, {
+    items = {1, 2, 3, 4},
+    default = 3
+})
+
+Legacy Add Method
+
+ยังสามารถใช้รูปแบบเดิมได้
+
+local Dropdown = MainTab:AddDropdown("Weapon", function(value)
+    print(value)
 end)
-ESPColor:Set(Color3.fromRGB(255, 0, 0))
-```
 
-#### 🔹 `tab:AddConsole(console_options)`
-สร้างกล่องแสดงข้อความขนาดใหญ่ / ตัวแก้ไขโค้ด
-* **Options:** `{ y = 200, source = "Logs", readonly = true, full = false }`
-  * `source`: `"Logs"` (ซ่อนเลขบรรทัด, เน้นข้อความใน `[...]`) หรือ `"Lua"` (แสดงเลขบรรทัด)
-* **Returns:** `console_data` (table), `console` (ImageLabel)
-* **Sub-methods:**
-  * `console_data:Set(code)` — แทนที่ข้อความทั้งหมดใน Console
-  * `console_data:Get()` — ดึงข้อความทั้งหมดใน Console
-  * `console_data:Log(msg)` — เพิ่มข้อความต่อท้ายในรูปแบบ `[*] msg` พร้อมขึ้นบรรทัดใหม่
+Dropdown:Add("Sword")
+Dropdown:Add("Gun")
+Dropdown:Add("Bow")
 
-```lua
+12. Keybind
+
+local Keybind = MainTab:AddKeybind("Toggle", function(key)
+    print(key.Name)
+end, {
+    standard = Enum.KeyCode.F
+})
+
+Methods
+
+Method| Description
+"SetKeybind(key)"| เปลี่ยน Keybind
+
+13. ColorPicker
+
+local ColorPicker = MainTab:AddColorPicker(function(color)
+    print(color)
+end, {
+    default = Color3.fromRGB(255, 0, 0)
+})
+
+ColorPicker:Set(Color3.fromRGB(0, 255, 0))
+
+Methods
+
+Method| Description
+"Set(color)"| เปลี่ยนสี
+
+14. Console
+
 local Console = MainTab:AddConsole({
+    y = 150,
+    source = "Logs",
+    readonly = true,
+    full = false
+})
+
+Console:Log("System Started")
+Console:Set("New Log")
+print(Console:Get())
+
+Options
+
+Option| Description
+y| ความสูง
+source| Logs หรือ Lua
+readonly| อ่านอย่างเดียว
+full| โหมดเต็ม
+
+Methods
+
+Method| Description
+"Set(code)"| แทนที่ข้อความ
+"Get()"| อ่านข้อความ
+"Log(msg)"| เพิ่ม Log
+
+15. HorizontalAlignment
+
+สร้างแถวสำหรับวาง Button แนวนอน
+
+local Row = MainTab:AddHorizontalAlignment()
+
+Row:AddButton("Left", function()
+    print("Left")
+end)
+
+Row:AddButton("Right", function()
+    print("Right")
+end)
+
+16. Folder
+
+สร้างหมวดหมู่ที่สามารถพับเก็บและกางออกได้
+
+local Folder = MainTab:AddFolder("Settings")
+
+Folder:AddSwitch("Enabled", function(state)
+    print(state)
+end, false)
+
+Folder:AddButton("Reset", function()
+    print("Reset")
+end)
+
+Folder รองรับ Element Methods ทั้งหมด
+
+---
+
+Mobile Support
+
+UI Engine รองรับการใช้งานบนมือถือ โดยมีเป้าหมายดังนี้
+
+Feature| Support
+Touch Input| Yes
+Mouse Input| Yes
+Slider Touch| Yes
+Window Resize Touch| Yes
+Window Toggle| Keybind
+
+---
+
+Complete Example
+
+local library = loadstring(game:HttpGet(
+    "https://raw.githubusercontent.com/KUYKUBZ/ProjectX/refs/heads/main/Imgui/src.luau"
+))()
+
+local Window = library:AddWindow("UI Engine v2", {
+    main_color = Color3.fromRGB(41, 74, 122),
+    min_size = Vector2.new(400, 300),
+    toggle_key = Enum.KeyCode.RightShift,
+    can_resize = true
+})
+
+local Main = Window:AddTab("Main")
+Main:Show()
+
+Main:AddLabel("UI Engine v2 Example")
+
+Main:AddButton("Click Me", function()
+    print("Clicked!")
+end)
+
+Main:AddSwitch("Enabled", function(value)
+    print("Enabled:", value)
+end, false)
+
+Main:AddSlider("Speed", function(value)
+    print("Speed:", value)
+end, {
+    min = 0,
+    max = 100,
+    default = 50,
+    step = 1
+})
+
+Main:AddDropdown("Number", function(value)
+    print("Selected:", value)
+end, {
+    items = {1, 2, 3, 4},
+    default = 1
+})
+
+Main:AddTextBox("Username", function(text)
+    print(text)
+end, {
+    default = "Player",
+    clear = false
+})
+
+Main:AddKeybind("Toggle", function(key)
+    print(key.Name)
+end, {
+    standard = Enum.KeyCode.F
+})
+
+Main:AddColorPicker(function(color)
+    print(color)
+end, {
+    default = Color3.fromRGB(255, 0, 0)
+})
+
+local Folder = Main:AddFolder("Advanced")
+
+Folder:AddSwitch("Advanced Mode", function(state)
+    print(state)
+end)
+
+local Console = Main:AddConsole({
     y = 150,
     source = "Logs",
     readonly = true
 })
-Console:Log("เริ่มต้นระบบสำเร็จ")
-```
 
-#### 🔹 `tab:AddHorizontalAlignment()`
-สร้างแถวแนวนอนสำหรับจัดวางปุ่มให้อยู่บรรทัดเดียวกัน
-* **Returns:** `ha_data` (table), `ha` (Frame)
-* **Sub-methods:**
-  * `ha_data:AddButton(button_text, callback)` — เพิ่มปุ่มเรียงต่อกันในแนวนอน
+Console:Log("UI Loaded Successfully")
 
-```lua
-local Row = MainTab:AddHorizontalAlignment()
-Row:AddButton("ปุ่มซ้าย", function() print("Left") end)
-Row:AddButton("ปุ่มขวา", function() print("Right") end)
-```
-
-#### 🔹 `tab:AddFolder(folder_name)`
-สร้างหมวดหมู่ที่สามารถพับเก็บ/กางออกได้ (Collapsible Folder)
-* **Returns:** `folder_data` (table), `folder` (ImageLabel)
-* **Sub-methods:** รองรับเมธอดการสร้าง Element ทั้งหมดเหมือน `Tab` (เช่น `folder:AddButton()`, `folder:AddSwitch()`, `folder:AddSlider()` ฯลฯ)
-
-```lua
-local PlayerFolder = MainTab:AddFolder("ตั้งค่าผู้เล่น")
-PlayerFolder:AddSwitch("Infinite Jump", function(state)
-    -- โค้ด
-end)
-PlayerFolder:AddButton("Reset Character", function()
-    game.Players.LocalPlayer.Character:BreakJoints()
-end)
-```
+---
