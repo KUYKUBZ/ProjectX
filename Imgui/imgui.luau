@@ -229,27 +229,33 @@ Tab.Size = UDim2.new(1, 0, 1, 0)
 Tab.Visible = false
 Tab.ClipsDescendants = true
 
--- Scrolling Settings
-Tab.CanvasSize = UDim2.new(0, 0, 0, 0)
-Tab.AutomaticCanvasSize = Enum.AutomaticSize.None
-Tab.ScrollingDirection = Enum.ScrollingDirection.Y
-Tab.ScrollBarThickness = 4
-Tab.ScrollBarImageColor3 = Color3.fromRGB(100, 100, 100)
+Tab.Name = "Tab"
+Tab.Parent = Prefabs
+Tab.BackgroundColor3 = Color3.new(1, 1, 1)
+Tab.BackgroundTransparency = 1
+Tab.BorderSizePixel = 0
+Tab.Size = UDim2.new(1, 0, 1, 0)
+Tab.Visible = false
+Tab.ClipsDescendants = true
 
+-- Scrolling Settings
+Tab.Active = true
+Tab.ScrollingEnabled = true
+Tab.ScrollingDirection = Enum.ScrollingDirection.Y
+Tab.AutomaticCanvasSize = Enum.AutomaticSize.Y
+Tab.CanvasSize = UDim2.new(0, 0, 0, 0)
+Tab.ScrollBarThickness = 4
+Tab.ElasticBehavior = Enum.ElasticBehavior.WhenScrollable
+
+-- Layout
 UIListLayout_2.Parent = Tab
 UIListLayout_2.SortOrder = Enum.SortOrder.LayoutOrder
 UIListLayout_2.Padding = UDim.new(0, 5)
 
--- Dynamic Canvas Size
-local function UpdateCanvas()
-    Tab.CanvasSize = UDim2.new(
-        0, 0, 0,
-        UIListLayout_2.AbsoluteContentSize.Y + 20
-    )
-end
-
-UIListLayout_2:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(UpdateCanvas)
-UpdateCanvas()
+-- Bottom Space
+local BottomPadding = Instance.new("UIPadding")
+BottomPadding.Parent = Tab
+BottomPadding.PaddingBottom = UDim.new(0, 30)
 
 TextBox.Parent = Prefabs
 TextBox.BackgroundColor3 = Color3.new(1, 1, 1)
