@@ -1,425 +1,437 @@
-Roblox GUI Library สร้างโดย Singularity และปรับแต่งเพิ่มเติมโดย KUYKUBZ รองรับการสร้าง Window, Tab, Folder และ Elements โดยสามารถเพิ่ม Elements ลงบน Window ได้โดยตรงโดยไม่จำเป็นต้องสร้าง Tab ก่อน
+# imgui.luau
 
-Features
+A lightweight Roblox Lua UI library with draggable/resizable windows, tabs, folders, and common UI elements.
 
-- Window และ Tab Management
-- เพิ่ม Elements ลง Window โดยตรง
-- Folder รองรับ Elements ทุกประเภท
-- Default Values สำหรับ Elements
-- Dropdown รองรับการกำหนดรายการผ่าน Table
-- Slider รองรับ Step เช่น "1", "10", "0.1", "0.01"
-- Slider รองรับ Mouse และ Touch
-- Window Resize รองรับ Touch
-- Get / Set สำหรับ Elements ที่รองรับ
-- รองรับ Callback
-- UI Toggle ด้วย Keybind
+> Source: `imgui.luau`  
+> Version: **1.3a**  
+> Original author: **Singularity**
 
----
+## Features
 
-1. Installation
+- Create multiple UI windows.
+- Add tabs and switch between tabs.
+- Add elements directly to a tab.
+- Organize elements inside collapsible folders.
+- Add buttons, switches, text boxes, sliders, keybinds, dropdowns, and color pickers.
+- Add a Lua/Log console with `Set`, `Get`, and `Log` methods.
+- Add horizontal button alignment.
+- Supports mouse and touch input for window resizing and slider interaction.
+- Customize the main color and minimum window size.
 
-local library = loadstring(game:HttpGet(
-    "https://raw.githubusercontent.com/KUYKUBZ/ProjectX/refs/heads/main/Imgui/src.luau"
-))()
+## Installation
 
-2. Create Window
+Place `imgui.luau` somewhere accessible to your script, then load it using the method supported by your environment.
 
-local Window = library:AddWindow("My Script", {
-    main_color = Color3.fromRGB(41, 74, 122),
+Example using `loadstring`:
+
+```lua
+local Library = loadstring(game:HttpGet("RAW_URL_HERE"))()
+```
+
+Replace `RAW_URL_HERE` with the raw URL of your hosted `imgui.luau` file.
+
+## Quick start
+
+```lua
+local Library = loadstring(game:HttpGet("RAW_URL_HERE"))()
+
+local Window = Library:AddWindow("Example Window", {
+    main_color = Color3.fromRGB(35, 120, 200),
     min_size = Vector2.new(400, 300),
     toggle_key = Enum.KeyCode.RightShift,
-    can_resize = true
+    can_resize = true,
 })
-
-Window Options
-
-Option| Type| Default
-main_color| Color3| Library Default
-min_size| Vector2| Library Default
-toggle_key| Enum.KeyCode| RightShift
-can_resize| boolean| true
-
-3. Library Methods
-
-Method| Description
-"library:AddWindow(title, options)"| สร้าง Window
-"library:FormatWindows()"| จัดเรียง Window
-
-4. Window Methods
-
-Method| Description
-"Window:AddTab(name)"| สร้าง Tab
-"Window:AddLabel(...)"| สร้าง Label
-"Window:AddButton(...)"| สร้าง Button
-"Window:AddSwitch(...)"| สร้าง Switch
-"Window:AddTextBox(...)"| สร้าง TextBox
-"Window:AddSlider(...)"| สร้าง Slider
-"Window:AddKeybind(...)"| สร้าง Keybind
-"Window:AddDropdown(...)"| สร้าง Dropdown
-"Window:AddColorPicker(...)"| สร้าง ColorPicker
-"Window:AddConsole(...)"| สร้าง Console
-"Window:AddHorizontalAlignment()"| สร้าง Horizontal Row
-"Window:AddFolder(name)"| สร้าง Folder
-
-Window สามารถเรียกใช้ Element Methods ได้โดยตรงโดยไม่ต้องสร้าง Tab ก่อน
-
-5. Tab Methods
 
 local MainTab = Window:AddTab("Main")
-MainTab:Show()
 
-"Show()" ใช้แสดง Tab ที่ต้องการและซ่อน Tab อื่น
+MainTab:AddLabel("Welcome to imgui.luau")
 
-Tab รองรับ Element Methods ทั้งหมดเช่นเดียวกับ Window
-
----
-
-Elements
-
-6. Label
-
-สร้างข้อความ สามารถขึ้นบรรทัดใหม่ได้ด้วย "\n"
-
-local Label = MainTab:AddLabel("Status: Ready")
-
-Label:Set("Status: Running")
-Label:SetColor(Color3.fromRGB(0, 255, 0))
-Label:SetVisible(true)
-
-print(Label:Get())
-
-Methods
-
-Method| Description
-"Set(text)"| เปลี่ยนข้อความ
-"Get()"| อ่านข้อความ
-"SetColor(color)"| เปลี่ยนสี
-"SetVisible(bool)"| ซ่อน / แสดง
-
-7. Button
-
-MainTab:AddButton("Click Me", function()
-    print("Button Clicked!")
+MainTab:AddButton("Click me", function()
+    print("Button clicked")
 end)
 
-8. Switch
-
-local Switch = MainTab:AddSwitch("Auto Farm", function(state)
-    print("Auto Farm:", state)
+local Enabled = MainTab:AddSwitch("Enabled", function(value)
+    print("Enabled:", value)
 end, false)
 
-Switch:Set(true)
+local Amount = MainTab:AddSlider("Amount", function(value)
+    print("Amount:", value)
+end, {
+    min = 0,
+    max = 100,
+    default = 25,
+    step = 1,
+})
 
-Default
+local Input = MainTab:AddTextBox("Enter text", function(text)
+    print("Input:", text)
+end, {
+    default = "",
+    clear = false,
+})
+```
 
-local Switch = MainTab:AddSwitch("Enabled", function(state)
-    print(state)
-end, true)
+## Window API
 
-Methods
+### `Library:AddWindow(title, options)`
 
-Method| Description
-"Set(bool)"| กำหนดสถานะ
+Creates a window and returns:
 
-9. TextBox
+```lua
+local WindowData, WindowObject = Library:AddWindow("My Window", options)
+```
 
-local TextBox = MainTab:AddTextBox("Username", function(text)
-    print(text)
+| Option | Type | Default | Description |
+|---|---|---|---|
+| `main_color` | `Color3` | `Color3.fromRGB(0, 0, 0)` | Main accent color |
+| `min_size` | `Vector2` | `Vector2.new(400, 300)` | Minimum/initial window size |
+| `toggle_key` | `Enum.KeyCode` | `Enum.KeyCode.RightShift` | Default key option in the library configuration |
+| `can_resize` | `boolean` | `true` | Allows resizing the window |
+
+The library sets `tween_time` internally to `0.1`.
+
+### `Library:FormatWindows()`
+
+Reformats the positions of the current windows.
+
+```lua
+Library:FormatWindows()
+```
+
+## Tabs
+
+### `Window:AddTab(tabName)`
+
+Creates a tab and returns its API table and UI object.
+
+```lua
+local Tab = Window:AddTab("Combat")
+```
+
+### `Tab:Show()`
+
+Selects and displays the tab.
+
+```lua
+Tab:Show()
+```
+
+## Elements
+
+### Label
+
+```lua
+local LabelData, LabelObject = Tab:AddLabel("Status: Ready")
+
+LabelData:Set("Status: Running")
+print(LabelData:Get())
+
+LabelData:SetColor(Color3.fromRGB(0, 255, 0))
+LabelData:SetVisible(false)
+LabelData:SetVisible(true)
+```
+
+| Method | Description |
+|---|---|
+| `Set(text)` | Changes the label text |
+| `Get()` | Returns the current text |
+| `SetColor(color)` | Changes the text color when `color` is a `Color3` |
+| `SetVisible(boolean)` | Shows or hides the label |
+
+The label data also exposes `LabelData.Object`.
+
+### Button
+
+```lua
+Tab:AddButton("Print message", function()
+    print("Hello!")
+end)
+```
+
+Runs the callback when clicked. The callback does not receive arguments.
+
+### Switch
+
+```lua
+local SwitchData = Tab:AddSwitch("Auto Mode", function(enabled)
+    print("Auto Mode:", enabled)
+end, false)
+
+print(SwitchData:Get())
+SwitchData:Set(true)
+SwitchData:Set(false)
+```
+
+| Argument / Method | Description |
+|---|---|
+| `default_value` | Optional initial boolean value |
+| `Get()` | Returns the current boolean state |
+| `Set(boolean)` | Updates the state and invokes the callback |
+
+### TextBox
+
+```lua
+local TextBoxData = Tab:AddTextBox("Enter username", function(text)
+    print("Submitted:", text)
 end, {
     default = "Player",
-    clear = false
+    clear = false,
 })
 
-Options
+print(TextBoxData:Get())
+TextBoxData:Set("New value")
+```
 
-Option| Description
-default| ข้อความเริ่มต้น
-clear| ล้างข้อความหลังส่ง
+Options:
 
-Default ของ "clear" คือ "true"
+| Option | Type | Default | Description |
+|---|---|---|---|
+| `default` | `string` | `""` | Initial text |
+| `clear` | `boolean` | `false` | Clears the text after a non-empty submission |
 
-10. Slider
+The callback runs when the text box loses focus through the submit action and contains non-empty text.
 
-Slider รองรับการกำหนด Minimum, Maximum, Default และ Step
+Methods: `Get()` returns the current text; `Set(text)` changes it. The data table also exposes `TextBoxData.Object`.
 
-Step = 1
+### Slider
 
-local Slider = MainTab:AddSlider("Speed", function(value)
-    print(value)
+```lua
+local SliderData = Tab:AddSlider("WalkSpeed", function(value)
+    print("WalkSpeed:", value)
 end, {
     min = 0,
     max = 100,
-    default = 50,
+    default = 16,
     step = 1,
-    readonly = false
 })
 
-Step = 10
+print(SliderData:Get())
+SliderData:Set(30)
+```
 
-local Slider = MainTab:AddSlider("Speed", function(value)
-    print(value)
+Options:
+
+| Option | Type | Default | Description |
+|---|---|---|---|
+| `min` | `number` | `0` | Minimum value |
+| `max` | `number` | `100` | Maximum value |
+| `default` | `number` | `min` | Initial value |
+| `step` | `number` | `1` | Value increment; treated as an absolute step |
+| `readonly` | `boolean` | `false` | Read-only option |
+
+Methods: `Get()` returns the current value; `Set(number)` changes the value and invokes the callback.
+
+### Keybind
+
+```lua
+local KeybindData = Tab:AddKeybind("Toggle UI", function(key)
+    print("Keybind pressed:", key)
 end, {
-    min = 0,
-    max = 100,
-    default = 50,
-    step = 10
+    standard = Enum.KeyCode.RightShift,
 })
 
-Step = 0.1
+print(KeybindData:GetKeybind())
+KeybindData:SetKeybind(Enum.KeyCode.F)
+```
 
-local Slider = MainTab:AddSlider("Precision", function(value)
-    print(value)
-end, {
-    min = 0,
-    max = 10,
-    default = 1,
-    step = 0.1
-})
+Options:
 
-Step = 0.01
+| Option | Type | Default |
+|---|---|---|
+| `standard` | `Enum.KeyCode` | `Enum.KeyCode.RightShift` |
 
-local Slider = MainTab:AddSlider("Accuracy", function(value)
-    print(value)
-end, {
-    min = 0,
-    max = 1,
-    default = 0.5,
-    step = 0.01
-})
+Methods:
+- `SetKeybind(enumItem)` changes the assigned key when passed an `EnumItem`.
+- `GetKeybind()` returns the current key.
 
-Slider Options
+### Dropdown
 
-Option| Description
-min| ค่าต่ำสุด
-max| ค่าสูงสุด
-default| ค่าเริ่มต้น
-step| ระยะการเพิ่ม / ลด
-readonly| กำหนดสถานะ Read Only
+The dropdown accepts either an array of items or an options table.
 
-Slider Methods
-
-Slider:Set(50)
-
-ใช้กำหนดตำแหน่ง Slider ตาม API ของ Library
-
-11. Dropdown
-
-Dropdown รองรับการใส่รายการผ่าน Table โดยไม่ต้องเรียก "Add()" ทีละรายการ
-
-Table Format
-
-local Dropdown = MainTab:AddDropdown("Select Number", function(value)
+```lua
+local DropdownData = Tab:AddDropdown("Select Mode", function(value)
     print("Selected:", value)
 end, {
-    1, 2, 3, 4
+    items = {"Normal", "Fast", "Slow"},
+    default = "Normal",
 })
 
-String Options
+print(DropdownData:Get())
+DropdownData:Set("Fast")
+DropdownData:Add("Extreme")
+```
 
-local Dropdown = MainTab:AddDropdown("Select Weapon", function(value)
+Array form:
+
+```lua
+local DropdownData = Tab:AddDropdown("Select Mode", function(value)
     print(value)
+end, {"Normal", "Fast", "Slow"})
+```
+
+Options table:
+
+| Option | Description |
+|---|---|
+| `items` | Array of dropdown items |
+| `values` | Alternative array field |
+| `default` | Default selected item |
+
+Methods:
+- `Add(item)` adds an item to the dropdown.
+- `Get()` returns the selected item.
+- `Set(item)` selects an item and invokes the callback.
+
+The implementation also provides a `Remove()` method on the dropdown item object returned internally by its item creation logic.
+
+### ColorPicker
+
+```lua
+local ColorPickerData = Tab:AddColorPicker(function(color)
+    print("Selected color:", color)
 end, {
-    "Sword",
-    "Gun",
-    "Bow",
-    "Knife"
+    default = Color3.fromRGB(255, 0, 0),
 })
 
-Default Selection
+print(ColorPickerData:Get())
+ColorPickerData:Set(Color3.fromRGB(0, 170, 255))
+```
 
-local Dropdown = MainTab:AddDropdown("Select", function(value)
-    print(value)
-end, {
-    items = {1, 2, 3, 4},
-    default = 3
-})
+Options:
 
-Legacy Add Method
+| Option | Type | Default | Description |
+|---|---|---|---|
+| `default` | `Color3` | `Color3.new(1, 1, 1)` | Initial color |
 
-ยังสามารถใช้รูปแบบเดิมได้
+Methods: `Get()` returns the current `Color3`; `Set(color)` updates the color and invokes the callback.
 
-local Dropdown = MainTab:AddDropdown("Weapon", function(value)
-    print(value)
-end)
+### Console
 
-Dropdown:Add("Sword")
-Dropdown:Add("Gun")
-Dropdown:Add("Bow")
-
-12. Keybind
-
-local Keybind = MainTab:AddKeybind("Toggle", function(key)
-    print(key.Name)
-end, {
-    standard = Enum.KeyCode.F
-})
-
-Methods
-
-Method| Description
-"SetKeybind(key)"| เปลี่ยน Keybind
-
-13. ColorPicker
-
-local ColorPicker = MainTab:AddColorPicker(function(color)
-    print(color)
-end, {
-    default = Color3.fromRGB(255, 0, 0)
-})
-
-ColorPicker:Set(Color3.fromRGB(0, 255, 0))
-
-Methods
-
-Method| Description
-"Set(color)"| เปลี่ยนสี
-
-14. Console
-
-local Console = MainTab:AddConsole({
-    y = 150,
+```lua
+local ConsoleData, ConsoleObject = Tab:AddConsole({
+    y = 200,
     source = "Logs",
     readonly = true,
-    full = false
+    full = false,
 })
 
-Console:Log("System Started")
-Console:Set("New Log")
-print(Console:Get())
+ConsoleData:Log("Library loaded")
+ConsoleData:Set("New console content")
+print(ConsoleData:Get())
+```
 
-Options
+Options:
 
-Option| Description
-y| ความสูง
-source| Logs หรือ Lua
-readonly| อ่านอย่างเดียว
-full| โหมดเต็ม
+| Option | Type | Default | Description |
+|---|---|---|---|
+| `y` | `number` | `200` | Console height |
+| `source` | `string` | `"Logs"` | `"Logs"` or `"Lua"` display mode |
+| `readonly` | `boolean` | `false` | Prevents editing the console text |
+| `full` | `boolean` | `false` | Uses the available tab height |
 
-Methods
+Methods:
+- `Set(text)` replaces the console contents.
+- `Get()` returns the console contents.
+- `Log(message)` appends a message and a newline.
 
-Method| Description
-"Set(code)"| แทนที่ข้อความ
-"Get()"| อ่านข้อความ
-"Log(msg)"| เพิ่ม Log
+## Layout helpers
 
-15. HorizontalAlignment
+### Folder
 
-สร้างแถวสำหรับวาง Button แนวนอน
+Creates a collapsible folder inside a tab.
 
-local Row = MainTab:AddHorizontalAlignment()
+```lua
+local Folder = Tab:AddFolder("Settings")
 
-Row:AddButton("Left", function()
-    print("Left")
-end)
-
-Row:AddButton("Right", function()
-    print("Right")
-end)
-
-16. Folder
-
-สร้างหมวดหมู่ที่สามารถพับเก็บและกางออกได้
-
-local Folder = MainTab:AddFolder("Settings")
-
-Folder:AddSwitch("Enabled", function(state)
-    print(state)
+Folder:AddSwitch("Enabled", function(value)
+    print(value)
 end, false)
 
 Folder:AddButton("Reset", function()
     print("Reset")
 end)
 
-Folder รองรับ Element Methods ทั้งหมด
+Folder:AddLabel("Options")
+```
 
----
+The folder exposes the same element-creation methods as a tab, allowing supported elements to be placed inside it. The folder opens and closes when its header is clicked.
 
-Mobile Support
+### Horizontal alignment
 
-UI Engine รองรับการใช้งานบนมือถือ โดยมีเป้าหมายดังนี้
+Creates a horizontal container. The current implementation exposes `AddButton` on the returned container API.
 
-Feature| Support
-Touch Input| Yes
-Mouse Input| Yes
-Slider Touch| Yes
-Window Resize Touch| Yes
-Window Toggle| Keybind
+```lua
+local Horizontal = Tab:AddHorizontalAlignment()
 
----
+Horizontal:AddButton("One", function()
+    print("One")
+end)
 
-Complete Example
+Horizontal:AddButton("Two", function()
+    print("Two")
+end)
+```
 
-local library = loadstring(game:HttpGet(
-    "https://raw.githubusercontent.com/KUYKUBZ/ProjectX/refs/heads/main/Imgui/src.luau"
-))()
+## Complete example
 
-local Window = library:AddWindow("UI Engine v2", {
-    main_color = Color3.fromRGB(41, 74, 122),
-    min_size = Vector2.new(400, 300),
-    toggle_key = Enum.KeyCode.RightShift,
-    can_resize = true
+```lua
+local Library = loadstring(game:HttpGet("RAW_URL_HERE"))()
+
+local Window = Library:AddWindow("My UI", {
+    main_color = Color3.fromRGB(40, 140, 220),
+    min_size = Vector2.new(420, 320),
+    can_resize = true,
 })
 
 local Main = Window:AddTab("Main")
-Main:Show()
+local Settings = Window:AddTab("Settings")
 
-Main:AddLabel("UI Engine v2 Example")
+Main:AddLabel("Example interface")
 
-Main:AddButton("Click Me", function()
-    print("Clicked!")
+Main:AddButton("Notify", function()
+    print("Hello from imgui.luau")
 end)
 
-Main:AddSwitch("Enabled", function(value)
-    print("Enabled:", value)
+local Toggle = Main:AddSwitch("Feature", function(state)
+    print("Feature:", state)
+end, true)
+
+local Slider = Main:AddSlider("Power", function(value)
+    print("Power:", value)
+end, {
+    min = 1,
+    max = 50,
+    default = 10,
+    step = 1,
+})
+
+local Dropdown = Main:AddDropdown("Mode", function(value)
+    print("Mode:", value)
+end, {
+    items = {"Easy", "Normal", "Hard"},
+    default = "Normal",
+})
+
+local Folder = Settings:AddFolder("Extra")
+Folder:AddSwitch("Extra feature", function(state)
+    print("Extra:", state)
 end, false)
 
-Main:AddSlider("Speed", function(value)
-    print("Speed:", value)
-end, {
-    min = 0,
-    max = 100,
-    default = 50,
-    step = 1
-})
-
-Main:AddDropdown("Number", function(value)
-    print("Selected:", value)
-end, {
-    items = {1, 2, 3, 4},
-    default = 1
-})
-
-Main:AddTextBox("Username", function(text)
-    print(text)
-end, {
-    default = "Player",
-    clear = false
-})
-
-Main:AddKeybind("Toggle", function(key)
-    print(key.Name)
-end, {
-    standard = Enum.KeyCode.F
-})
-
-Main:AddColorPicker(function(color)
-    print(color)
-end, {
-    default = Color3.fromRGB(255, 0, 0)
-})
-
-local Folder = Main:AddFolder("Advanced")
-
-Folder:AddSwitch("Advanced Mode", function(state)
-    print(state)
-end)
-
-local Console = Main:AddConsole({
-    y = 150,
+local Console = Settings:AddConsole({
     source = "Logs",
-    readonly = true
+    readonly = true,
+    y = 180,
 })
 
-Console:Log("UI Loaded Successfully")
+Console:Log("UI initialized")
+```
 
----
+## Notes
+
+- This README documents the API visible in the supplied `imgui.luau` source.
+- Callbacks are protected with `pcall` in the element implementations where applicable.
+- `Set()` methods for switches, sliders, dropdowns, and color pickers invoke their callbacks.
+- A switch invokes its callback once during creation with its initial state.
+- A dropdown's initial callback behavior depends on its initialization path; use `Set()` when you want to explicitly select a value and fire the callback.
+- The library parents its ScreenGui to `CoreGui`; execution environments differ in whether this is permitted.
+- This library is intended for UI creation. Use it in projects and environments where you have permission to run the code.
