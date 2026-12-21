@@ -2083,66 +2083,131 @@ end
 						return console_data, console
 					end
 
-function tab_data:AddHorizontalAlignment()
-	local ha_data = {}
 
-	local ha = Prefabs:FindFirstChild("HorizontalAlignment"):Clone()
-	ha.Parent = new_tab
-	ha.ZIndex = ha.ZIndex + (windows * 10)
+function tab_data:AddHorizontalAlignment(horizontal_options)
+    local ha_data = {}
 
-	local ull = ha:FindFirstChildOfClass("UIListLayout")
-	if ull then
-		ull.Wraps = true
-		ull.HorizontalAlignment = Enum.HorizontalAlignment.Left
-		ull.VerticalAlignment = Enum.VerticalAlignment.Top
-		ull.Padding = UDim.new(0, 5)
-	end
-	ha.AutomaticSize = Enum.AutomaticSize.Y
-	ha.Size = UDim2.new(1, 0, 0, 0)
+    horizontal_options = typeof(horizontal_options) == "table"
+        and horizontal_options or {}
 
-	for i, v in next, tab_data do
-		if i ~= "AddHorizontalAlignment" and i ~= "Show" then
-			ha_data[i] = function(...)
-				local ret = {v(...)}
-				local object
-				if typeof(ret[1]) == "table" then
-					object = ret[2]
-				else
-					object = ret[1]
-				end
+    local ha = Prefabs:FindFirstChild("HorizontalAlignment"):Clone()
+    local layout = ha:FindFirstChildOfClass("UIListLayout")
 
-				if typeof(object) == "Instance" then
-					object.Parent = ha
+    ha.Parent = new_tab
+    ha.Size = UDim2.new(1, 0, 0, 0)
+    ha.AutomaticSize = Enum.AutomaticSize.Y
 
-					if object.Name == "Dropdown" then
-						local box = object:FindFirstChild("Box")
-						if box then
-							box.ZIndex = 999
-							for _, d in ipairs(box:GetDescendants()) do
-								if d:IsA("GuiObject") then
-									d.ZIndex = d.ZIndex + 1000
-								end
-							end
-						end
-					end
+    layout.FillDirection = Enum.FillDirection.Horizontal
+    layout.HorizontalAlignment = Enum.HorizontalAlignment.Left
+    layout.VerticalAlignment = Enum.VerticalAlignment.Center
+    layout.SortOrder = Enum.SortOrder.LayoutOrder
+    layout.Padding = UDim.new(
+        0,
+        tonumber(horizontal_options.spacing) or 5
+    )
 
-					if object.Name == "Switch" then
-						local title = object:FindFirstChild("Title")
-						if title then
-							local w = math.max(title.TextBounds.X + 8, 40)
-							title.Position = UDim2.new(0, 25, 0, 0)
-							title.Size = UDim2.new(0, w, 0, 20)
-							object.Size = UDim2.new(0, 25 + w, 0, 20)
-						end
-					end
-				end
+    local defaultWidth = horizontal_options.width
 
-				return table.unpack(ret)
-			end
-		end
-	end
+    local function setWidth(object, width)
+        if typeof(object) == "table" then
+            object = object.Object
+        end
 
-	return ha_data, ha
+        if typeof(object) ~= "Instance"
+            or not object:IsA("GuiObject") then
+            return false
+        end
+
+        local oldSize = object.Size
+
+        if typeof(width) == "number" then
+            object.Size = UDim2.new(
+                0, width,
+                oldSize.Y.Scale,
+                oldSize.Y.Offset
+            )
+        elseif typeof(width) == "UDim" then
+            object.Size = UDim2.new(
+                width.Scale,
+                width.Offset,
+                oldSize.Y.Scale,
+                oldSize.Y.Offset
+            )
+        elseif typeof(width) == "UDim2" then
+            object.Size = UDim2.new(
+                width.X.Scale,
+                width.X.Offset,
+                oldSize.Y.Scale,
+                oldSize.Y.Offset
+            )
+        else
+            return false
+        end
+
+        return true
+    end
+
+    function ha_data:SetSpacing(value)
+        layout.Padding = UDim.new(0, math.max(0, tonumber(value) or 5))
+    end
+
+    function ha_data:SetDefaultWidth(width)
+        defaultWidth = width
+
+        for _, object in ipairs(ha:GetChildren()) do
+            if object:IsA("GuiObject")
+                and not object:IsA("UIListLayout") then
+                setWidth(object, width)
+            end
+        end
+    end
+
+    function ha_data:SetWidth(element, width)
+        return setWidth(element, width)
+    end
+
+    function ha_data:GetObject()
+        return ha
+    end
+
+    -- รองรับ Add ทุกประเภทโดยอัตโนมัติ
+    for name, method in pairs(tab_data) do
+        if name ~= "Show" and typeof(method) == "function" then
+            local currentMethod = method
+
+            ha_data[name] = function(...)
+                local result = table.pack(currentMethod(...))
+                local object
+
+                -- ค้นหา GUI Object จากค่าที่คืนกลับมา
+                for i = 1, result.n do
+                    local value = result[i]
+
+                    if typeof(value) == "Instance"
+                        and value:IsA("GuiObject") then
+                        object = value
+                        break
+                    end
+                end
+
+                if object then
+                    object.Parent = ha
+
+                    if typeof(result[1]) == "table" then
+                        result[1].Object = object
+                    end
+
+                    if defaultWidth ~= nil then
+                        setWidth(object, defaultWidth)
+                    end
+                end
+
+                return table.unpack(result, 1, result.n)
+            end
+        end
+    end
+
+    return ha_data, ha
 end
 
 					function tab_data:AddFolder(folder_name) -- [Folder]
