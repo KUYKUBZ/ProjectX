@@ -2083,29 +2083,67 @@ end
 						return console_data, console
 					end
 
-					function tab_data:AddHorizontalAlignment()
-						local ha_data = {}
+function tab_data:AddHorizontalAlignment()
+	local ha_data = {}
 
-						local ha = Prefabs:FindFirstChild("HorizontalAlignment"):Clone()
-						ha.Parent = new_tab
+	local ha = Prefabs:FindFirstChild("HorizontalAlignment"):Clone()
+	ha.Parent = new_tab
+	ha.ZIndex = ha.ZIndex + (windows * 10)
 
-						function ha_data:AddButton(...)
-							local data, object
-							local ret = {tab_data:AddButton(...)}
-							if typeof(ret[1]) == "table" then
-								data = ret[1]
-								object = ret[2]
-								object.Parent = ha
-								return data, object
-							else
-								object = ret[1]
-								object.Parent = ha
-								return object
+	local ull = ha:FindFirstChildOfClass("UIListLayout")
+	if ull then
+		ull.Wraps = true
+		ull.HorizontalAlignment = Enum.HorizontalAlignment.Left
+		ull.VerticalAlignment = Enum.VerticalAlignment.Top
+		ull.Padding = UDim.new(0, 5)
+	end
+	ha.AutomaticSize = Enum.AutomaticSize.Y
+	ha.Size = UDim2.new(1, 0, 0, 0)
+
+	for i, v in next, tab_data do
+		if i ~= "AddHorizontalAlignment" and i ~= "Show" then
+			ha_data[i] = function(...)
+				local ret = {v(...)}
+				local object
+				if typeof(ret[1]) == "table" then
+					object = ret[2]
+				else
+					object = ret[1]
+				end
+
+				if typeof(object) == "Instance" then
+					object.Parent = ha
+
+					if object.Name == "Dropdown" then
+						local box = object:FindFirstChild("Box")
+						if box then
+							box.ZIndex = 999
+							for _, d in ipairs(box:GetDescendants()) do
+								if d:IsA("GuiObject") then
+									d.ZIndex = d.ZIndex + 1000
+								end
 							end
 						end
-
-						return ha_data, ha
 					end
+
+					if object.Name == "Switch" then
+						local title = object:FindFirstChild("Title")
+						if title then
+							local w = math.max(title.TextBounds.X + 8, 40)
+							title.Position = UDim2.new(0, 25, 0, 0)
+							title.Size = UDim2.new(0, w, 0, 20)
+							object.Size = UDim2.new(0, 25 + w, 0, 20)
+						end
+					end
+				end
+
+				return table.unpack(ret)
+			end
+		end
+	end
+
+	return ha_data, ha
+end
 
 					function tab_data:AddFolder(folder_name) -- [Folder]
 						local folder_data = {}
