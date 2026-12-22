@@ -2083,131 +2083,177 @@ end
 						return console_data, console
 					end
 
-
 function tab_data:AddHorizontalAlignment(horizontal_options)
-    local ha_data = {}
+	local ha_data = {}
+	horizontal_options = typeof(horizontal_options) == "table" and horizontal_options or {}
 
-    horizontal_options = typeof(horizontal_options) == "table"
-        and horizontal_options or {}
+	local ha = Prefabs:FindFirstChild("HorizontalAlignment"):Clone()
+	local layout = ha:FindFirstChildOfClass("UIListLayout")
 
-    local ha = Prefabs:FindFirstChild("HorizontalAlignment"):Clone()
-    local layout = ha:FindFirstChildOfClass("UIListLayout")
+	ha.Parent = new_tab
+	ha.BackgroundTransparency = 1
+	ha.Size = UDim2.new(1, 0, 0, 20)
+	ha.AutomaticSize = Enum.AutomaticSize.Y
 
-    ha.Parent = new_tab
-    ha.Size = UDim2.new(1, 0, 0, 0)
-    ha.AutomaticSize = Enum.AutomaticSize.Y
+	layout.FillDirection = Enum.FillDirection.Horizontal
+	layout.HorizontalAlignment = Enum.HorizontalAlignment.Left
+	layout.VerticalAlignment = Enum.VerticalAlignment.Top   -- ⭐ ไม่ให้ element เยื้อง
+	layout.SortOrder = Enum.SortOrder.LayoutOrder
+	layout.Padding = UDim.new(0, tonumber(horizontal_options.spacing) or 5)
 
-    layout.FillDirection = Enum.FillDirection.Horizontal
-    layout.HorizontalAlignment = Enum.HorizontalAlignment.Left
-    layout.VerticalAlignment = Enum.VerticalAlignment.Center
-    layout.SortOrder = Enum.SortOrder.LayoutOrder
-    layout.Padding = UDim.new(
-        0,
-        tonumber(horizontal_options.spacing) or 5
-    )
+	local defaultWidth  = horizontal_options.width
+	local defaultHeight = horizontal_options.height
 
-    local defaultWidth = horizontal_options.width
+	local function toPx(v)
+		if typeof(v) == "number" then return v end
+		if typeof(v) == "UDim"   then return v.Offset end
+		if typeof(v) == "UDim2"  then return v.X.Offset end
+		return nil
+	end
 
-    local function setWidth(object, width)
-        if typeof(object) == "table" then
-            object = object.Object
-        end
+	local function setWidth(object, width)
+		if typeof(object) == "table" then object = object.Object end
+		if typeof(object) ~= "Instance" or not object:IsA("GuiObject") then return false end
+		local w = toPx(width); if not w then return false end
+		object.Size = UDim2.new(0, w, object.Size.Y.Scale, object.Size.Y.Offset)
+		return true
+	end
 
-        if typeof(object) ~= "Instance"
-            or not object:IsA("GuiObject") then
-            return false
-        end
+	local function setHeight(object, height)
+		if typeof(object) == "table" then object = object.Object end
+		if typeof(object) ~= "Instance" or not object:IsA("GuiObject") then return false end
+		local h = toPx(height); if not h then return false end
+		object.Size = UDim2.new(object.Size.X.Scale, object.Size.X.Offset, 0, h)
+		return true
+	end
 
-        local oldSize = object.Size
+	-- ⭐ ปรับขนาด object ให้เหมาะสมกับแนวนอน
+	local function fixObject(object)
+		if typeof(object) == "table" then object = object.Object end
+		if typeof(object) ~= "Instance" or not object:IsA("GuiObject") then return end
 
-        if typeof(width) == "number" then
-            object.Size = UDim2.new(
-                0, width,
-                oldSize.Y.Scale,
-                oldSize.Y.Offset
-            )
-        elseif typeof(width) == "UDim" then
-            object.Size = UDim2.new(
-                width.Scale,
-                width.Offset,
-                oldSize.Y.Scale,
-                oldSize.Y.Offset
-            )
-        elseif typeof(width) == "UDim2" then
-            object.Size = UDim2.new(
-                width.X.Scale,
-                width.X.Offset,
-                oldSize.Y.Scale,
-                oldSize.Y.Offset
-            )
-        else
-            return false
-        end
+		-- 1) element ที่ Scale.X >= 0.9 (เต็มความกว้าง) หรือกว้าง 0 → เปลี่ยนเป็น offset
+		if object.Size.X.Scale >= 0.9
+			or (object.Size.X.Scale == 0 and object.Size.X.Offset <= 0) then
+			local w = toPx(defaultWidth) or 100
+			object.Size = UDim2.new(0, w, object.Size.Y.Scale, object.Size.Y.Offset)
+		end
 
-        return true
-    end
+		-- 2) Switch: ขยายกรอบให้พอดี Title แล้ววาง Title ไว้ข้างใน
+		if object.Name == "Switch" then
+			local title = object:FindFirstChild("Title")
+			if title then
+				local pad   = 25
+				local textW = math.max(math.ceil(title.TextBounds.X) + 6, 30)
+				object.Size = UDim2.new(0, pad + textW, 0, 20)
+				object.TextXAlignment = Enum.TextXAlignment.Left
 
-    function ha_data:SetSpacing(value)
-        layout.Padding = UDim.new(0, math.max(0, tonumber(value) or 5))
-    end
+				local uiPad = object:FindFirstChildOfClass("UIPadding")
+				if not uiPad then
+					uiPad = Instance.new("UIPadding")
+					uiPad.Parent = object
+				end
+				uiPad.PaddingLeft = UDim.new(0, 5)
 
-    function ha_data:SetDefaultWidth(width)
-        defaultWidth = width
+				title.Position = UDim2.new(0, pad, 0, 0)
+				title.Size     = UDim2.new(0, textW, 0, 20)
+			end
+		end
 
-        for _, object in ipairs(ha:GetChildren()) do
-            if object:IsA("GuiObject")
-                and not object:IsA("UIListLayout") then
-                setWidth(object, width)
-            end
-        end
-    end
+		-- 3) default height ถ้ากำหนดไว้
+		if defaultHeight then setHeight(object, defaultHeight) end
 
-    function ha_data:SetWidth(element, width)
-        return setWidth(element, width)
-    end
+		-- 4) Label ที่ TextWrapped: ขยายความสูงตามจำนวนบรรทัด
+		if object:IsA("TextLabel") and object.TextWrapped and object.Text ~= "" then
+			local h = math.max(20, math.ceil(object.TextBounds.Y) + 6)
+			if h > object.Size.Y.Offset then
+				object.Size = UDim2.new(object.Size.X.Scale, object.Size.X.Offset, 0, h)
+			end
+		end
+	end
 
-    function ha_data:GetObject()
-        return ha
-    end
+	function ha_data:SetSpacing(value)
+		layout.Padding = UDim.new(0, math.max(0, tonumber(value) or 5))
+	end
 
-    -- รองรับ Add ทุกประเภทโดยอัตโนมัติ
-    for name, method in pairs(tab_data) do
-        if name ~= "Show" and typeof(method) == "function" then
-            local currentMethod = method
+	function ha_data:SetDefaultWidth(width)
+		defaultWidth = width
+		for _, obj in ipairs(ha:GetChildren()) do
+			if obj:IsA("GuiObject") and not obj:IsA("UIListLayout") then
+				setWidth(obj, width)
+			end
+		end
+	end
 
-            ha_data[name] = function(...)
-                local result = table.pack(currentMethod(...))
-                local object
+	function ha_data:SetDefaultHeight(height)
+		defaultHeight = height
+		for _, obj in ipairs(ha:GetChildren()) do
+			if obj:IsA("GuiObject") and not obj:IsA("UIListLayout") then
+				setHeight(obj, height)
+			end
+		end
+	end
 
-                -- ค้นหา GUI Object จากค่าที่คืนกลับมา
-                for i = 1, result.n do
-                    local value = result[i]
+	function ha_data:SetWidth(element, width)   return setWidth(element, width)   end
+	function ha_data:SetHeight(element, height) return setHeight(element, height) end
 
-                    if typeof(value) == "Instance"
-                        and value:IsA("GuiObject") then
-                        object = value
-                        break
-                    end
-                end
+	function ha_data:Refresh()
+		for _, obj in ipairs(ha:GetChildren()) do
+			if obj:IsA("GuiObject") and not obj:IsA("UIListLayout") then
+				fixObject(obj)
+			end
+		end
+	end
 
-                if object then
-                    object.Parent = ha
+	function ha_data:GetObject() return ha end
 
-                    if typeof(result[1]) == "table" then
-                        result[1].Object = object
-                    end
+	-- ⭐ wrap ทุก Add* ให้ย้าย parent ไป ha + ปรับขนาดอัตโนมัติ
+	for name, method in pairs(tab_data) do
+		if name ~= "Show" and typeof(method) == "function" then
+			ha_data[name] = function(...)
+				local result = table.pack(method(...))
+				local object
 
-                    if defaultWidth ~= nil then
-                        setWidth(object, defaultWidth)
-                    end
-                end
+				for i = 1, result.n do
+					local value = result[i]
+					if typeof(value) == "Instance" and value:IsA("GuiObject") then
+						object = value
+						break
+					end
+				end
 
-                return table.unpack(result, 1, result.n)
-            end
-        end
-    end
+				if object then
+					object.Parent = ha
 
-    return ha_data, ha
+					if typeof(result[1]) == "table" then
+						result[1].Object = object
+					end
+
+					-- ปรับ width/height ทันที (ไม่กระพริบ)
+					fixObject(object)
+
+					-- สำหรับ Label ที่ wrap ต้องรอ 1 frame ให้ TextBounds อัปเดต
+					if object:IsA("TextLabel") and object.TextWrapped then
+						task.defer(function()
+							task.wait()
+							if object and object.Parent then
+								local h = math.max(20, math.ceil(object.TextBounds.Y) + 6)
+								if h > object.Size.Y.Offset then
+									object.Size = UDim2.new(
+										object.Size.X.Scale, object.Size.X.Offset, 0, h
+									)
+								end
+							end
+						end)
+					end
+				end
+
+				return table.unpack(result, 1, result.n)
+			end
+		end
+	end
+
+	return ha_data, ha
 end
 
 					function tab_data:AddFolder(folder_name) -- [Folder]
